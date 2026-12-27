@@ -1,13 +1,46 @@
 name: Check website
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: ['review-pr-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Open PR number to rebuild
+        required: true
+        type: number
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/merge', inputs.number) || github.ref }}
           persist-credentials: false
+          fetch-depth: 2
+      - name: Identify the tested merge
+        if: github.event_name != 'push'
+        id: source
+        env:
+          NUMBER: ${{ github.event.pull_request.number || inputs.number }}
+        run: |
+          echo "name=pages-$NUMBER-$(git rev-parse HEAD^1)-$(git rev-parse HEAD^2)" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Build a static preview without credentials
+        if: github.event_name != 'push'
+        run: |
+          rm -rf dist
+          VERCEL_ENV=preview node build.mjs
+          node check.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'push'
+        with:
+          name: ${{ steps.source.outputs.name }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 2
