@@ -10,3 +10,5 @@
 - Read analytics/README.md before changing counts. Never publish raw events or groups below the daily threshold. Keep history generated, update the ledger only with verified entries, and test with node analytics/test.mjs.
 
 Private incorporation research is documented in interest/README.md. Keep all submissions, contact details and withdrawal codes out of GitHub, analytics and public data. Never treat a response as financial approval or a commitment.
+
+Use the staging branch for the Vercel preview. Run VERCEL_ENV=preview npm test and npm test locally. Verify the preview banner, disabled forms and absence of live counters. Do not copy production credentials into Preview. Merging into main deploys the live site.

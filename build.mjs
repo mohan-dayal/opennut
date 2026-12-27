@@ -8,6 +8,7 @@ import { funding, expenseChart } from './analytics/finance.mjs'
 import { nutrition } from './analytics/pilot.mjs'
 import { dashboard } from './analytics/dashboard.mjs'
 
+const preview = process.env.VERCEL_ENV === 'preview'
 const repo = 'https://github.com/opennut-ai/opennut'
 const ideas = proposals(repo)
 const origin = process.env.SITE_URL || 'https://opennut.org'
@@ -45,15 +46,16 @@ for (const key of paths) {
 <link rel="describedby" type="application/json" href="/data/catalog.json">
 <link rel="icon" href="/assets/nut.svg">
 <link rel="stylesheet" href="/style.css">
-<script defer src="/visit.js"></script>
+${preview?'<meta name="robots" content="noindex,nofollow">':'<script defer src="/visit.js"></script>'}
 </head>
 <body>
+${preview?'<aside><strong>OpenNut staging</strong> · Review only. Forms and live measurement are disabled.</aside>':''}
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
 <nav aria-label="Main">${['','industries','volunteer','investors','expenses','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
 </header>
 <main>
-${body}</main>
+${preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
 <nav aria-label="More">${link('coin',key)} ${link('privacy',key)}
