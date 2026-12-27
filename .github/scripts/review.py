@@ -127,8 +127,10 @@ def main():
         return
     if run['event']=='pull_request' and (run['head_sha']!=head or run['head_repository']['id']!=pr['head']['repo']['id']):
         raise ValueError('Source does not match this PR')
-    if base!=cmd('git','rev-parse','HEAD'):
-        raise ValueError('Base changed. Rebuild Check website with the PR number on main.')
+    # GitHub may reuse a merge ref when only CI configuration changed.
+    # Only accept a base from trusted main with identical website inputs.
+    cmd('git','merge-base','--is-ancestor',base,'HEAD')
+    cmd('git','diff','--quiet',base,'HEAD','--','.',':!.github')
     blob=subprocess.check_output(['gh','api',f"repos/{repo}/actions/artifacts/{item['id']}/zip"])
     files=read_zip(blob)
     with tempfile.TemporaryDirectory() as tmp:
