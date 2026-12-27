@@ -1,1 +1,1 @@
-{"buildCommand":"node build.mjs","outputDirectory":"dist","framework":null}
+{"buildCommand":"node build.mjs && node check.mjs","outputDirectory":"dist","framework":null}
