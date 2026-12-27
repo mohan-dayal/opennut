@@ -29,6 +29,8 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number || inputs.number }}
         run: |
           echo "name=pages-$NUMBER-$(git rev-parse HEAD^1)-$(git rev-parse HEAD^2)" >> "$GITHUB_OUTPUT"
+      - run: python3 -B .github/scripts/test_review.py
+        if: hashFiles('.github/scripts/test_review.py') != ''
       - run: npm ci --ignore-scripts
       - run: npm test
       - name: Build a static preview without credentials

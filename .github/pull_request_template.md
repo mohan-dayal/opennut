@@ -14,3 +14,9 @@ List the sources or tests you used. Describe any impact on consent, data collect
 - [ ] I separated proposals from findings and recorded relevant checks above.
 
 For automated assistance, follow the [OpenNut skill](https://github.com/opennut-ai/opennut/blob/main/.agents/skills/opennut/SKILL.md).
+
+## Preview the website
+
+After checks pass, open the **Website review** comment below. Check that its revision matches the latest commit. **Before** opens the current live URL and **After** opens the static Vercel preview. New commits refresh the same comment. Forms, live counters and video need separate testing.
+
+GitHub may ask a maintainer to approve a first-time contributor's workflow. Review the diff before approving. For a fresh comparison after changes to main, maintainers can run **Actions → Check website → Run workflow** on main with the PR number.
