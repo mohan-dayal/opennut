@@ -166,12 +166,13 @@ const el=id=>document.getElementById(id)
 const countryNames=()=>new Intl.DisplayNames('en',{type:'region',fallback:'none'})
 if(document.querySelector('#enrol'))setupCommunity()
 function setupCommunity(){
+  const practice=el('enrol').hasAttribute('data-practice')
   el('enrol').hidden=false
   const storage='opennut-private-v2'
   let code='',address='',link='',busy=false
   const request=el('request'),verify=el('verify'),feedback=el('feedback')
   const show=step=>{
-    el('returning').hidden=preview||step!==request
+    el('returning').hidden=practice||step!==request
     for(const node of [request,verify,el('branch')])node.hidden=node!==step
     feedback.textContent=''
   }
@@ -196,7 +197,7 @@ function setupCommunity(){
     el('secret').textContent=code
     el('invitations').hidden=!data.invite
     if(!data.invite)return
-    link=preview?'Example only · opennut.org/#join-sample':'https://opennut.org/share/#join-'+data.invite
+    link=practice?'Example only · opennut.org/#join-sample':'https://opennut.org/share/#join-'+data.invite
     el('personal').textContent=link
     if(data.inviteSent===false)feedback.textContent='Saved. Email delivery failed. Copy your invitation here.'
     if(data.inviteSent===true)feedback.textContent='Invitation link sent to your inbox.'
@@ -219,7 +220,7 @@ function setupCommunity(){
     busy=true
     feedback.textContent='Working…'
     try{
-      if(preview){
+      if(practice){
         if(body.action==='request')return {sent:true}
         if(body.action==='delete')return {removed:true}
         if(body.pin!=='0123456789'||body.updates!=='yes')throw Error('Use sample code 0123456789 and check the research updates box.')
@@ -243,7 +244,7 @@ function setupCommunity(){
     address=request.elements.email.value
     if(!(await call({action:'request',email:address})))return
     show(verify)
-    feedback.textContent=preview?'Sample code · 0123456789':'Check your inbox. Your code expires in 15 minutes.'
+    feedback.textContent=practice?'Sample code · 0123456789':'Check your inbox. Your code expires in 15 minutes.'
     verify.elements.pin.focus()
   }
   verify.onsubmit=async event=>{
@@ -272,8 +273,10 @@ function setupCommunity(){
     }
     el('poll').querySelector('[name=country]').append(...options.sort((a,b)=>a.text.localeCompare(b.text)))
   }
-  if(preview){
+  if(practice){
     el('trial').hidden=false
+    verify.elements.pin.defaultValue='0123456789'
+    verify.elements.pin.readOnly=true
     request.elements.email.defaultValue='grower@example.org'
     request.elements.email.readOnly=true
     request.querySelector('button').textContent='Try signup'
@@ -371,5 +374,5 @@ async function timeline(){
     archive=(await response.json()).web
     start()
   }catch{notice.textContent='Archive unavailable. Try again later.'}
-  if(preview){sample.hidden=false;sample.onclick=()=>{demo=!demo;start()}}
+  if(document.body.hasAttribute('data-practice')){sample.hidden=false;sample.onclick=()=>{demo=!demo;start()}}
 }
