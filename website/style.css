@@ -80,7 +80,7 @@ body > aside { font: .85rem/1.4 Arial,sans-serif; padding-top:.6rem }
 .join-link,.join button,#example { display:inline-block; background:#111; color:white; padding:.65rem 1rem; font:1rem Arial,sans-serif; border:1px solid; text-decoration:none }
 .join input:not([type=checkbox]),.join select,#series { padding:.55rem; font:1rem Arial,sans-serif; max-width:100%; box-sizing:border-box }
 .join code { overflow-wrap:anywhere }
-.join button[hidden] { display:none }
+#example[hidden],.join button[hidden] { display:none }
 #branches details { margin-left:.8rem; border-left:1px solid #888; padding-left:.5rem }
 #branches span { display:block; margin-left:1rem }
 #timeline { font:1rem/1.6 Arial,sans-serif }
