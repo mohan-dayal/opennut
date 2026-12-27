@@ -8,3 +8,5 @@
 - Never commit private data, secrets, raw field recordings, precise locations or identifiable family records. Stop and alert a maintainer if a change would expose them.
 - Run node build.mjs and node check.mjs. Review narrow and wide layouts, keyboard access and links. Do not commit dist/ or deploy without authorization.
 - Read analytics/README.md before changing counts. Never publish raw events or groups below the daily threshold. Keep history generated, update the ledger only with verified entries, and test with node analytics/test.mjs.
+
+Private incorporation research is documented in interest/README.md. Keep all submissions, contact details and withdrawal codes out of GitHub, analytics and public data. Never treat a response as financial approval or a commitment.

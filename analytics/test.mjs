@@ -86,3 +86,27 @@ history.web['2026-12-28']=publish(yesterday)
 const later=await live(history,mockRead,midnight+60000)
 assert.equal(later.activeTabs,0)
 assert.deepEqual(later.totals,result.totals)
+
+const {register}=await import('../interest/register.mjs')
+const records=new Map()
+const storage={
+  list:async()=>({blobs:[]}),
+  put:async(path,value,options)=>{
+    assert.equal(options.access,'private')
+    assert.equal(options.ttlDays,90)
+    records.set(path,value)
+  },
+  del:async path=>records.delete(path)
+}
+const form={role:'individual',topic:'investor',registration:'required',email:'test@example.org'}
+assert.equal((await register(form,storage))[0],400)
+assert.equal(records.size,0)
+const receipt=await register({...form,consent:'yes',extra:'ignore'},storage)
+assert.equal(receipt[0],201)
+assert(!JSON.stringify(receipt).includes(form.email))
+assert(!JSON.stringify([...records]).includes(receipt[2]))
+assert(!JSON.stringify([...records]).includes('ignore'))
+assert.equal((await register({action:'withdraw',code:'bad'},storage))[0],400)
+assert.equal(records.size,1)
+assert.equal((await register({action:'withdraw',code:receipt[2]},storage))[0],200)
+assert.equal(records.size,0)
