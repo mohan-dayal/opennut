@@ -19,9 +19,9 @@ Share the pilot with growers and the robotics brief with engineering contacts. S
 - After a day, compare opted-in visits, views and broad referral sources with the first completed UTC export. An active tab is only a proxy. Never publicize personal relationships or identify small groups.
 - After a week, report concrete progress such as a grower agreeing to a site walk, a reviewed capture protocol or a reproducible observation. Keep private submissions private and label planned work clearly.
 
-## New Year release
+## Public site and film
 
-The server clock in middleware.js opens the main site on 1 January 2027 at 00:00 in Dubai (31 December 2026 at 20:00 UTC). Before then public page requests show only the hosted film. A reload is needed for tabs left open. The authenticated archive and pruning jobs remain available. Registration retains its separate configuration requirements. No staging changes are promoted by the timer. Only reviewed changes already on main will appear.
+The full site is live. The homepage serves the film directly. Production farm and volunteer applications use private storage. Community email verification is a separate service.
 
 Stage on the staging branch with STAGE_PASS and STAGE_SESSION scoped to that branch in Vercel Preview. Keep the session value private and rotate it when changing the password. Staging blocks API requests and indexing. PR comparisons use the poster alone. Run node launch-test.mjs and both website test modes before publishing.
 
