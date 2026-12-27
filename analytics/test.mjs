@@ -199,3 +199,16 @@ assert((await manage('view',parent.receipt))[1].includes('signups · 0'))
 assert.equal((await manage('view',child.receipt))[0],404)
 assert.equal((await network({action:'join',email:'test@example.org'},mock,'test-only'))[0],400)
 assert.equal((await network({action:'join',email:'first@example.org',updates:'yes'},mock,'test-only'))[0],409)
+
+// Keep sub-threshold action categories and engagement out of the public response.
+const engagement={views:5,visits:5,sessions:4,seconds:123,groups:{}}
+for(let i=0;i<4;i++)record(engagement,{action:'Play film'})
+const sampleActivity=()=>live(history,async()=>({day:engagement}),midnight+60000)
+assert.deepEqual((await sampleActivity()).activity,{seconds:null,actions:null})
+engagement.sessions++
+record(engagement,{action:'Open pilot'})
+assert.deepEqual((await sampleActivity()).activity,{seconds:123,actions:5})
+assert.deepEqual(publish(engagement).groups.action,{})
+record(engagement,{action:'Play film'})
+assert.equal(publish(engagement).groups.action['Play film'],5)
+assert(!JSON.stringify(await sampleActivity()).includes('Play film'))

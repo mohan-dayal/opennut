@@ -1,0 +1,14 @@
+<div class="growth" id="progress" hidden>
+<div class="plot-head">
+<h2>Website growth</h2>
+<label>Period <select id="interval"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="0">All days</option></select></label>
+</div>
+<div class="switches" role="group" aria-label="Growth metric">
+<button data-series="views" aria-pressed="true">Views</button>
+<button data-series="visits" aria-pressed="false">Visits</button>
+<button data-series="seconds" aria-pressed="false">Seconds</button>
+<button data-series="actions" aria-pressed="false">Actions</button>
+</div>
+<div id="columns"></div>
+<div class="plot-head"><output id="readout"></output><label><input type="checkbox" id="running" checked> Cumulative</label></div>
+</div>

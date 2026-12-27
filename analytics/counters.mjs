@@ -1,3 +1,4 @@
+export const actions=['Play film','Open pilot','Visit GitHub','Open community','Copy project link','Download data','Open roles','Open UAE brief','Open dashboard']
 const sources = ['Shared link','Internal','Direct or unknown','GitHub','Search','Social','Other website']
 const pages = ['/', '/uae/', '/share/', '/pilot/', '/roles/', '/industries/', '/volunteer/', '/investors/', '/expenses/', '/coin/', '/privacy/', '/dashboard/', '/data/']
 export function classify(path, source, headers) {
@@ -28,5 +29,7 @@ export function publish({views,visits,groups,sessions=0,seconds=0}) {
   }
   const result={views,visits,sessions,groups:safe}
   if(sessions>=5&&seconds>0)result.visibleSeconds=seconds
+  const clicks=Object.values(groups.action||{}).reduce((n,v)=>n+v,0)
+  if(clicks>=5)result.actions=clicks
   return result
 }

@@ -53,6 +53,12 @@ function credits(){
 <p>We count commits on <a href="https://github.com/opennut-ai/opennut/commits/${escape(head)}/">main at the last snapshot</a> with a linked human GitHub account. Reviews, discussion, offline work and some co-authored changes are outside this count.</p>
 <a href="/volunteer/">Volunteer by submitting a proposal →</a>`
 }
+function actionBars(days){
+  const sums=new Map()
+  for(const day of days)for(const [key,n] of Object.entries(day.groups.action||{}))if(n>=5)sums.set(key,(sums.get(key)||0)+n)
+  const peak=Math.max(...sums.values())
+  return [...sums].sort((a,b)=>b[1]-a[1]).map(([name,n])=>`<div class="action-row">${escape(name)} <b>${n}</b><i style="width:${100*n/peak}%"></i></div>`).join('')||'<p>Waiting for qualifying clicks on the film, field plan, GitHub, project links and downloads.</p>'
+}
 export function dashboard(history=load('history')) {
   const {github,web,start}=history
   const dates=[...new Set([...Object.keys(web),...Object.keys(github)])].sort()
@@ -65,19 +71,27 @@ export function dashboard(history=load('history')) {
   const recorded=partial?[...days,partial]:days
   const total=key=>recorded.length?sum(recorded.map(d=>d[key])):'Pending'
   const stamp=partial && dateLabel(partial.asOf)+' at '+partial.asOf.slice(11,16)+' UTC'
-  const rows=dates.map(d=>[d,web[d]?.visits,web[d]?.views,github[d]?.stars,github[d]?.forks,github[d]?.watchers,github[d]?.openIssues,github[d]?.openPulls,github[d]?.contributors,github[d]?.commits])
-  writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests,contributors,authored_commits',...rows.map(r=>r.join(','))].join('\n')+'\n')
+  const rows=dates.map(d=>[d,web[d]?.visits,web[d]?.views,github[d]?.stars,github[d]?.forks,github[d]?.watchers,github[d]?.openIssues,github[d]?.openPulls,github[d]?.contributors,github[d]?.commits,web[d]?.visibleSeconds,web[d]?.actions])
+  writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests,contributors,authored_commits,visible_seconds,actions',...rows.map(r=>r.join(','))].join('\n')+'\n')
   return `<h1>Public dashboard</h1>
 <p>OpenNut’s public research record began on <time datetime="${start}">${dateLabel(start)}</time>, when we opened the GitHub repository. We archive new counts daily.</p>
 <nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#spread">Invitations</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
-<section id="reach"><h2>Live website activity</h2>
+<section id="reach">
+{{benchmarks}}
+${readFileSync('pages/progress.html','utf8')}
 <p id="live-status">Live counts require JavaScript. The saved report follows below.</p>
 <dl class="metrics" data-live hidden>
-${[['activeTabs','Online now · estimated tabs'],['today.visits','Visits today'],['totals.visits','Total visits'],['totals.sessions','Total opt-ins'],['today.views','Page views today'],['totals.views','Total page views']].map(([key,label])=>'<div><dt>'+label+'</dt><dd data-count="'+key+'">—</dd></div>').join('')}
+${[['activeTabs','Online now · estimated tabs'],['today.visits','Visits today'],['totals.visits','Total visits'],['totals.sessions','Total opt-ins'],].map(([key,label])=>'<div><dt>'+label+'</dt><dd data-count="'+key+'">—</dd></div>').join('')}
 </dl>
+<p>Visible seconds measure time in foreground tabs, including idle time. Actions count selected clicks, not completed tasks. We show seconds on days with five opt-ins and actions on days with five clicks. A dash means data is unavailable or below the threshold.</p>
+<details><summary>How counting works</summary>
 <p>Only visitors who opt in are counted. Use “Show me online” for presence only. A visible tab signals every 15 seconds. We show the higher count from the current and previous intervals. Visits and views require separate analytics consent. Total opt-ins count times sharing began in a tab. One person can contribute more than once. We cannot identify unique people.</p>
 <p>Daily counts reset at midnight UTC. Totals start on 27 December 2026. <a href="/privacy/">Measurement and privacy</a></p>
-<h3>Saved daily report</h3>
+</details>
+<h3>What visitors do</h3>
+${actionBars(days)}
+<p>Each named action needs five clicks on a completed UTC day. Counts start when measurement is enabled. <a href="/data/history.json">Open daily JSON</a> · <a href="/data/daily.csv">Daily CSV</a></p>
+<details><summary>Saved daily report</summary>
 <p>${partial?'Recorded through <time datetime="'+partial.asOf+'">'+stamp+'</time>.':end?'Recorded through '+dateLabel(end)+'.':'Awaiting the first snapshot.'} Counting began partway through 27 December 2026. Earlier traffic is unknown.</p>
 <dl class="metrics"><div><dt>Estimated visits</dt><dd>${total('visits')}</dd></div><div><dt>Page views</dt><dd>${total('views')}</dd></div></dl>
 ${partial?'<p>The totals include '+partial.visits+' estimated visits and '+partial.views+' page views on '+dateLabel(partial.asOf)+' so far.</p>':''}
@@ -86,7 +100,7 @@ ${total('views')===0?'<p><strong>No opted-in views recorded at that snapshot.</s
 ${graph('Estimated visits per day',points(web,'visits'))}
 ${graph('Page views per day',points(web,'views'))}
 <p>Only opted-in page loads contribute to these figures. We count a visit when sharing begins or a page loads with an external or missing referrer. This estimates arrivals, not unique people. Repeat visits and some automated traffic can raise counts. Blockers and privacy preferences can lower them.</p>
-<h3>Where interest comes from</h3>
+</details><h3>Where interest comes from</h3>
 <p>Each group needs at least five observations in a UTC day to appear. These totals include only qualifying days and may be lower than the overall figures. Countries are approximate. <a href="/privacy/">How we count</a></p>
 ${breakdown(days)}</section>
 ${readFileSync('pages/spread.html','utf8')}

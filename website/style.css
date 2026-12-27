@@ -95,3 +95,61 @@ body > aside { font: .85rem/1.4 Arial,sans-serif; padding-top:.6rem }
 #presence-note { font-size:.82rem }
 #presence-note:empty { display:none }
 @media(min-width:1200px){ .reach { gap:.55rem } }
+.home-stats { display:block; text-decoration:none; margin-bottom:2rem; font:.85rem/1.4 Arial,sans-serif; color:#444 }
+.home-stats b { float:right; color:#125e36 }
+.home-stats:hover b { text-decoration:underline }
+.bench { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; color:#111; border-bottom:1px solid #ccc; padding-bottom:1rem; margin-bottom:.6rem }
+.bench strong { display:block; font:normal clamp(2rem,4vw,3.4rem)/1.2 Georgia,serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.bench small { font-size:.72rem; letter-spacing:.08em }
+main:has(.home-stats),main:has(#progress) { margin-top:1.35rem }
+#reach { margin-top:1.3rem }
+.growth { margin:1.4rem 0; font:1rem/1.5 Arial,sans-serif }
+.plot-head,.switches { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:space-between; align-items:center }
+.switches { justify-content:flex-start }
+.switches button,.growth select { font:inherit; padding:.45rem .72rem; background:white; border:1px solid #bbb; color:#111; border-radius:1.5rem }
+.switches [aria-pressed=true] { color:white; background:#125e36; border-color:#125e36 }
+#columns { margin:1rem 0; color:#444; font-size:.82rem }
+.plot { display:flex; justify-content:space-around; align-items:stretch; height:12rem; border-bottom:1px solid; background:repeating-linear-gradient(#ddd 0 1px,transparent 1px 25%); margin-bottom:.45rem }
+.plot button { position:relative; isolation:isolate; font:bold 1rem Arial,sans-serif; color:#111; border:0; background:none; flex:1; min-width:0; max-width:6rem; padding:0; display:flex; justify-content:center; overflow-wrap:anywhere }
+.plot button:before { content:""; position:absolute; bottom:0; height:calc(var(--height) * .84); width:88%; background:#135e37; border-radius:3px 3px 0 0; transform-origin:bottom }
+.plot button:hover:before,.plot button:focus:before { background:#111 }
+.action-row { font:1rem/1.6 Arial,sans-serif; margin:.8rem 0 }
+.action-row b { float:right }
+.action-row i { display:block; height:.5rem; background:#135e37; transform-origin:left }
+#live-status { font:.9rem Arial,sans-serif; color:#444 }
+@media(prefers-reduced-motion:no-preference){
+ .plot button:before,.spark button,.action-row i { animation:rise .65s cubic-bezier(.22,.8,.28,1) var(--delay,0s) backwards }
+ .spark button { transform-origin:bottom }
+ .action-row i { animation-name:extend }
+ figure svg path[stroke=black] { animation:extend 1s ease-out; transform-origin:left }
+}
+@keyframes rise { from { transform:scaleY(0) } }
+@keyframes extend { from { transform:scaleX(0) } }
+@media(max-width:650px){
+ .bench { gap:.5rem; grid-template-columns:repeat(2,1fr) }
+ .bench small { font-size:.65rem }
+ .bench strong { font-size:1.8rem }
+ .home-stats { font-size:.75rem; margin-bottom:1.2rem }
+ .home-stats b { display:block; float:none; margin-top:.35rem }
+ .switches button { padding:.45rem .55rem; font-size:.88rem }
+ .growth { font-size:.92rem }
+}
+@media(prefers-reduced-motion:no-preference){
+ body:has([data-online]) .bench strong { animation:reveal .55s ease-out }
+}
+@keyframes reveal { from { opacity:0; transform:translateY(.4rem) } }
+
+body:has(.bench) .reach > span:has([data-count]) { display:none }
+#columns .action-row { margin:1rem 0; color:#111 }
+#columns .action-row i { height:.85rem; margin-top:.3rem; border-radius:0 1rem 1rem 0 }
+main:has(#progress) { margin-inline:auto; max-width:80ch }
+@media(min-width:1200px){
+ header { display:grid; grid-template-columns:auto 1fr auto; gap:.8rem }
+ header nav { justify-content:center; gap:1rem }
+ .audience-body { right:-10rem }
+}
+@media(max-width:650px){
+ .home-stats b { display:inline; margin-left:.35rem }
+ .home-stats { margin-bottom:.9rem }
+ #choice { font-size:.86rem }
+}

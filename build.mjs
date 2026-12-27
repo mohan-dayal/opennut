@@ -69,13 +69,13 @@ ${preview?'<aside><strong>OpenNut staging</strong> · Review only. Submissions a
 <nav aria-label="Main">${['pilot','volunteer','uae','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
 ${audience()}</header>
 <main>
-${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{join}}',()=>join).replace('Join the community →',practice?'Try the community demo →':'Join the community →')}</main>
+${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{benchmarks}}',()=>readFileSync('pages/benchmarks.html','utf8')).replace('{{join}}',()=>join).replace('Join the community →',practice?'Try the community demo →':'Join the community →')}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
 <nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
-<p hidden id="choice"><span id="consent-info">Include this tab in online, visit, page view and visible time counts? We save your tab time locally. Daily breakdowns need five observations. For presence alone, use “Show me online” above.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
+<p hidden id="choice"><span id="consent-info">Share online status, visits, views, visible time and selected clicks? Time is also saved in this tab. For presence alone, choose “Show me online”.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
 </footer>
 </body>
 </html>

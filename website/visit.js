@@ -1,4 +1,5 @@
 // Send fixed categories only. No full URL, query or visitor ID.
+let reportAction=()=>{}
 const preview=document.body?.dataset.preview==='true'
 const invite=/^#join-([0-9a-f]{32})$/.exec(location.hash||'')?.[1]
 const shared=!!invite||location.hash==='#shared'
@@ -27,7 +28,21 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
   const choice=toggle.closest('p')
   const decline=document.querySelector('#decline')
   const label=document.querySelector('#consent-info')
-  const key = 'opennut-counts-v4'
+  const key = 'opennut-counts-v5'
+  reportAction=name=>{
+    if(name&&sessionStorage.getItem(key)==='yes')send(['action',name])
+  }
+  document.addEventListener('click',event=>{
+    if(!event.isTrusted)return
+    const a=event.target.closest('a[href]')
+    if(!a)return
+    const url=new URL(a.href)
+    if(a.hasAttribute('data-film'))return reportAction('Play film')
+    if(url.hostname==='github.com')return reportAction('Visit GitHub')
+    if(url.origin!==location.origin)return
+    if(url.pathname.startsWith('/data/')&&/\.(csv|json|html)$/.test(url.pathname))return reportAction('Download data')
+    reportAction({'/pilot/':'Open pilot','/share/':'Open community','/roles/':'Open roles','/uae/':'Open UAE brief','/dashboard/':'Open dashboard'}[url.pathname])
+  },true)
   let sent = false
   const onlineKey='opennut-presence-v1',pulseKey=onlineKey+'-slot'
   const sharing=()=>sessionStorage.getItem(onlineKey)==='yes'||(!sessionStorage.getItem(onlineKey)&&sessionStorage.getItem(key)==='yes')
@@ -69,6 +84,12 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
     }
   }
   try {
+    // Preserve the previous choice for presence only. Never extend consent to new actions.
+    if(!sessionStorage.getItem(key)){
+      const prior=sessionStorage.getItem('opennut-counts-v4')
+      if(prior==='no')sessionStorage.setItem(key,'no')
+      if(prior==='yes'&&!sessionStorage.getItem(onlineKey))sessionStorage.setItem(onlineKey,'yes')
+    }
     const timer=document.querySelector('#timer')
     if(timer){
       const elapsed=key+'-seconds'
@@ -130,7 +151,7 @@ if (panel) {
   const invalidate=()=>{
     panel.removeAttribute('data-online')
     for(const id of ['period','localtime'])document.getElementById(id).textContent=''
-    for(const field of document.querySelectorAll('[data-count]'))field.textContent='—'
+    for(const field of document.querySelectorAll('[data-count],[data-public]'))field.textContent='—'
     if(live)live.hidden=true
     if(status)status.textContent='Live counts unavailable. See the saved report below.'
   }
@@ -147,6 +168,11 @@ if (panel) {
         if(!Number.isSafeInteger(value)||value<0)throw Error()
         field.textContent=value.toLocaleString('en')
       }
+      for(const field of document.querySelectorAll('[data-public]')){
+        const value=data.activity?.[field.dataset.public]
+        field.textContent=Number.isSafeInteger(value)?value.toLocaleString('en'):'—'
+      }
+      if(document.querySelector('#progress'))queueMicrotask(()=>drawProgress(data))
       const period=document.querySelector('#period')
       if(period&&Number.isSafeInteger(data.week))period.textContent=data.week+' visits since Monday · '+data.month+' this month (UTC)'+(data.partialPeriods?' · Preview, archive gaps possible':'')
       document.querySelector('#localtime').textContent='Updated '+new Date(data.asOf).toLocaleString(undefined,{timeZoneName:'short'})+' · Your local time'
@@ -188,7 +214,7 @@ const copy=document.querySelector('#copy')
 if(copy&&navigator.clipboard){
   copy.hidden=false
   copy.onclick=async()=>{
-    try{await navigator.clipboard.writeText('https://opennut.org/#shared');copy.textContent='Copied'}
+    try{await navigator.clipboard.writeText('https://opennut.org/#shared');copy.textContent='Copied';reportAction('Copy project link')}
     catch{copy.textContent='Copy the link above'}
   }
 }
@@ -407,4 +433,91 @@ async function timeline(){
     start()
   }catch{notice.textContent='Archive unavailable. Try again later.'}
   if(document.body.hasAttribute('data-practice')){sample.hidden=false;sample.onclick=()=>{demo=!demo;start()}}
+}
+
+// Combine the public archive with newer daily totals without replaying partial snapshots.
+let growthData,metric='views',lastPlot='',selectedDate
+function drawProgress(data){
+  const region=el('progress')
+  if(!growthData){
+    growthData={saved:{},pending:[]}
+    fetch('/data/history.json',{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(({web})=>{
+      growthData.saved=web
+      drawProgress()
+    }).catch(()=>{el('readout').textContent='Archive unavailable. Showing recent totals.'})
+    for(const button of region.querySelectorAll('[data-series]'))button.onclick=()=>{
+      metric=button.dataset.series
+      for(const tab of region.querySelectorAll('[data-series]'))tab.setAttribute('aria-pressed',String(tab===button))
+      drawProgress()
+    }
+    el('interval').onchange=el('running').onchange=()=>drawProgress()
+  }
+  if(data)growthData.totals=data.totals
+  if(data)growthData.pending=data.trend||[{...data.today,date:data.asOf.slice(0,10)}]
+  const series=new Map(Object.entries(growthData.saved).map(([date,row])=>[date,row[metric==='seconds'?'visibleSeconds':metric]]))
+  for(const row of growthData.pending)if(!series.has(row.date))series.set(row.date,row[metric])
+  const running=el('running').checked
+  let total=0
+  const rows=[...series].sort(([a],[b])=>a.localeCompare(b)).map(([d,n])=>{
+    if(!Number.isSafeInteger(n))return [d,null]
+    total+=n
+    return [d,running?total:n]
+  })
+  const period=Number(el('interval').value)
+  const end=Date.parse(rows.at(-1)?.[0])
+  const points=rows.filter(([date])=>!period||Date.parse(date)>end-period*86400000)
+  const fingerprint=JSON.stringify([metric,running,period,points,points.length===1?growthData.totals:null])
+  if(fingerprint===lastPlot)return
+  lastPlot=fingerprint
+  const chart=el('columns'),output=el('readout')
+  region.hidden=false
+  chart.replaceChildren()
+  if(!points.some(([,n])=>n!==null)){
+    chart.textContent='Waiting for enough observations to publish this measure.'
+    output.textContent='No released values'
+    return
+  }
+  const peak=Math.max(1,...points.map(([,n])=>n))
+  const format=day=>new Date(day).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
+  if(rows.length===1&&['views','visits'].includes(metric)){
+    const entries=[['Page views',growthData.totals.views,'views'],['Estimated visits',growthData.totals.visits,'visits'],['Analytics opt-ins',growthData.totals.sessions,'sessions']]
+    const highest=Math.max(1,...entries.map(row=>row[1]))
+    for(const [label,value,key] of entries){
+      const line=document.createElement('div'),fill=document.createElement('i'),number=document.createElement('b')
+      line.className='action-row'
+      number.textContent=value.toLocaleString('en')
+      fill.style.width=100*value/highest+'%'
+      if(key!==metric)fill.style.background='#9bb5a5'
+      line.append(label,number,fill)
+      chart.append(line)
+    }
+    output.textContent=format(points[0][0])+' · First reporting day, UTC'
+    return
+  }
+  const describe=([date,n])=>format(date)+' · '+(n===null?'Withheld':n.toLocaleString('en')+' '+metric)+(running?' to date':'')
+  const plot=document.createElement('div')
+  plot.className='plot'
+  const inspect=point=>{output.textContent=describe(point);selectedDate=point[0]}
+  for(const [i,point] of points.entries()){
+    const [date,n]=point
+    const bar=document.createElement('button')
+    bar.setAttribute('aria-label',describe(point))
+    bar.title=describe(point)
+    bar.style.setProperty('--height',n===null?'0%':100*n/peak+'%')
+    bar.style.setProperty('--delay',Math.min(i*28,350)+'ms')
+    bar.onclick=bar.onmouseenter=bar.onfocus=()=>inspect(point)
+    if(n!==null&&points.length<=7)bar.textContent=n.toLocaleString('en')
+
+    plot.append(bar)
+  }
+  const axis=document.createElement('div')
+  axis.className='plot-head'
+  for(const point of points.length===1?points:[points[0],points.at(-1)]){
+    const label=document.createElement('span')
+    label.textContent=format(point[0])
+    axis.append(label)
+  }
+  chart.append(plot,axis)
+  if(points.length===1)axis.append('One reporting day · UTC')
+  inspect(points.find(([d])=>d===selectedDate)||points.at(-1))
 }

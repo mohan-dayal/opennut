@@ -1,4 +1,4 @@
-import {classify} from '../analytics/counters.mjs'
+import {classify,actions} from '../analytics/counters.mjs'
 import {slotAt} from '../analytics/live.mjs'
 import {save} from '../analytics/storage.mjs'
 export default async function handler(req,res) {
@@ -12,7 +12,9 @@ export default async function handler(req,res) {
   let event
   try {
     const [path,source,first,visible] = typeof req.body==='string'?JSON.parse(req.body):req.body
-    if(path==='online'&&classify('/','Internal',h)){
+    if(path==='action'&&actions.includes(source)&&classify('/','Internal',h)){
+      event={action:source}
+    } else if(path==='online'&&classify('/','Internal',h)){
       event={slot:slotAt(now)}
     } else if(path==='duration'&&Number.isInteger(source)&&source>0&&source<=60&&classify('/','Internal',h)){
       event={seconds:source}

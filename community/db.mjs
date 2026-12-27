@@ -23,8 +23,9 @@ export async function increment(c,date,items){
     ON CONFLICT(day,shard,dimension,label) DO UPDATE SET n=metrics.n+excluded.n`,
     [date,Math.floor(Math.random()*32),rows.map(r=>r[0]),rows.map(r=>r[1]),rows.map(r=>r[2]??1)])
 }
-export function metrics({page,first,minute,seconds,slot}){
+export function metrics({page,first,minute,seconds,slot,action}){
   const counts=[]
+  if(action)counts.push(['action',action])
   if(slot!=null)counts.push(['pulses',String(slot)])
   if(minute!=null)counts.push(['active',String(minute)])
   if(seconds)counts.push(['total','seconds',seconds])
