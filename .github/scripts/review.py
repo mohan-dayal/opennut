@@ -81,6 +81,10 @@ def deploy(files, number, head, folder):
     for name,data in files.items():
         path=folder/'dist'/name
         path.parent.mkdir(exist_ok=True,parents=True)
+        if name.endswith('.html'):
+            # Unmerged proposals do not exist on main yet.
+            data=data.replace(f'https://github.com/{repo}/blob/main/proposals/'.encode(),
+                              f'https://github.com/{repo}/blob/{head}/proposals/'.encode())
         path.write_bytes(data)
     # Fixed configuration only. No functions, package manifests, hooks or workflow files.
     policy="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
