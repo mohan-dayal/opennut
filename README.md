@@ -6,6 +6,14 @@ This is an inception-stage research project. No field observations have been rel
 
 [Volunteer by pull request](https://opennut.org/volunteer/) · [Open data](https://opennut.org/data/) · [Dashboard](https://opennut.org/dashboard/) · [Project board](https://github.com/orgs/opennut-ai/projects/1) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
+## Volunteer principles
+
+We see OpenNut as God’s project and each of us as a particle working toward universal harmony. Everyone is a volunteer. Read the [core values](VALUES.md), [PR guide](CONTRIBUTING.md) and [OpenNut skill](.agents/skills/opennut/SKILL.md).
+
+## GitHub as the public database
+
+[Versioned public records](website/data/) feed the [data library](https://opennut.org/data/). The [daily workflow](.github/workflows/dashboard.yml) commits consented aggregate counts and public GitHub activity. Reviews of proposals, financial entries and future field observations happen through pull requests. Every merge rebuilds the public site. Clone the repository to preserve the data and history.
+
 ## Run locally
 
 Use Node.js 20 or newer and Python 3. No packages are required for the static preview. For release checks run `npm ci` and `node analytics/validate.mjs`. See [analytics](analytics/README.md) for the counter and daily archive.

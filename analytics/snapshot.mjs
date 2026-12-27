@@ -29,7 +29,7 @@ history.github[today]={stars:repo.stargazers_count,forks:repo.forks_count,watche
 for (const n of Object.values(history.github[today])) assert(Number.isSafeInteger(n)&&n>=0)
 for(let t=new Date(history.start+'T00:00:00Z');iso(t)<today;t.setUTCDate(t.getUTCDate()+1)){
   const date=iso(t)
-  if(history.web[date]) continue
+  if(history.web[date] || Date.parse(today)-t.getTime()>=30*86400000) continue
   const day=await json('https://opennut.org/api/report?date='+date,process.env.REPORT_KEY)
   for(const n of [day.views,day.visits]) assert(Number.isSafeInteger(n)&&n>=0)
   assert(day.visits<=day.views)

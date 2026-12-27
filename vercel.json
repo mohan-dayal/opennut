@@ -9,7 +9,12 @@
       "permanent": false
     },
     {
-      "source": "/team/:path*",
+      "source": "/team",
+      "destination": "/volunteer/",
+      "permanent": false
+    },
+    {
+      "source": "/team/",
       "destination": "/volunteer/",
       "permanent": false
     }

@@ -1,9 +1,11 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
+import { proposals, proposalList } from './analytics/proposals.mjs'
 import { catalog } from './analytics/catalog.mjs'
 import { dashboard } from './analytics/dashboard.mjs'
 
 const repo = 'https://github.com/opennut-ai/opennut'
+const ideas = proposals(repo)
 const origin = process.env.SITE_URL || 'https://opennut.org'
 const pages = {
   '': ['Research', 'Open-source nutrition data for the universe'],
@@ -23,7 +25,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>
@@ -61,4 +63,4 @@ writeFileSync('dist/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schema
   paths.map(k => '<url><loc>' + origin + path(k) + '</loc></url>').join('\n') + '\n</urlset>\n')
 writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
 
-catalog(origin,paths.map(path),repo)
+catalog(origin,paths.map(path),repo,ideas)

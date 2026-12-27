@@ -1,7 +1,16 @@
-## Change or proposal
+## What would this help someone do?
 
-## Evidence and review
+Describe the change, what you know and what is still a proposal. For an idea, add a file under [proposals](https://github.com/opennut-ai/opennut/tree/main/proposals).
 
-- [ ] I can share this work under MIT and have excluded private data.
-- [ ] I have distinguished proposals from verified facts.
-- [ ] I ran the build and link checks for website changes.
+## Evidence, limitations and checks
+
+List the sources or tests you used. Describe any impact on consent, data collection, costs or the public archive. For a text-only proposal, a Markdown preview is enough.
+
+## Volunteer review
+
+- [ ] I read the [core values](https://github.com/opennut-ai/opennut/blob/main/VALUES.md) and [contribution guide](https://github.com/opennut-ai/opennut/blob/main/CONTRIBUTING.md).
+- [ ] My submission respects others and is safe for permanent public sharing, including its commit history.
+- [ ] I have permission to share this work under the stated license. I included no private information or unreviewed field records.
+- [ ] I separated proposals from findings and recorded relevant checks above.
+
+For automated assistance, follow the [OpenNut skill](https://github.com/opennut-ai/opennut/blob/main/.agents/skills/opennut/SKILL.md).

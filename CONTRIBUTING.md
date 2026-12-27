@@ -1,6 +1,6 @@
 # Volunteer through a pull request
 
-Everyone participates as a volunteer. Ideas, corrections, documentation and code are welcome. For a proposal you only need a GitHub account and a browser.
+Start with the [core values](VALUES.md). If you use an AI assistant, point it to [SKILL.md](.agents/skills/opennut/SKILL.md). Everyone participates as a volunteer. Ideas, corrections, documentation and code are welcome. For a proposal you only need a GitHub account and a browser.
 
 1. [Fork OpenNut](https://github.com/opennut-ai/opennut/fork).
 2. Copy [the template](proposals/template.md) into a new Markdown file under proposals/ in your fork. Use a descriptive name, for example harvest-log.md.

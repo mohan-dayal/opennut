@@ -95,6 +95,7 @@ ${credits()}</section>
 <dt>Pledged support</dt><dd>${money(ledger,'pledge')} · <a href="/investors/">Receipt unconfirmed</a></dd></dl></section>
 <section id="archive"><h2>Open data</h2>
 <p><a href="/data/">Open data library</a> · <a href="/data/daily.csv" download>Daily CSV</a> · <a href="/data/history.json">Full history (JSON)</a> · <a href="/data/ledger.json">Ledger (JSON)</a> · <a href="https://github.com/opennut-ai/opennut/tree/main/analytics">Methods and code</a></p>
+<p>Browse the <a href="https://github.com/opennut-ai/opennut/tree/main/website/data">GitHub database</a> or check the <a href="https://github.com/opennut-ai/opennut/actions/workflows/dashboard.yml">daily pipeline</a>.</p>
 <p>Blank entries mean no observation. GitHub counts are snapshots. Website counts cover completed UTC days.</p>
 <table><caption>Latest 30 observations</caption><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Visits</th><th scope="col">Views</th><th scope="col">Stars</th></tr></thead>
 <tbody>${rows.slice(-30).reverse().map(([d,v,p,s])=>'<tr><th scope="row">'+d+'</th><td>'+(v??'—')+'</td><td>'+(p??'—')+'</td><td>'+(s??'—')+'</td></tr>').join('')}</tbody></table></section>`

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenNut"
+  short_description: "Review OpenNut proposals, data and site updates"
+  default_prompt: "Use $opennut to review a proposed change for public release."

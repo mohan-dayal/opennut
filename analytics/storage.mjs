@@ -11,7 +11,7 @@ export async function save(date, event) {
     const {day,etag} = await read(date)
     try {
       await put(file(date), JSON.stringify(increment(day,event)), {
-        access:'private', addRandomSuffix:false, contentType:'application/json',
+        access:'private', ttlDays:30, addRandomSuffix:false, contentType:'application/json',
         ...(etag ? {allowOverwrite:true,ifMatch:etag} : {allowOverwrite:false})
       })
       return

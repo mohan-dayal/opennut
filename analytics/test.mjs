@@ -34,3 +34,23 @@ for(const entry of archive.catalog.files) {
   const data=readFileSync('dist/data/'+entry.name,'utf8')
   assert.deepEqual(archive.files[entry.name],entry.name.endsWith('.csv')?data:JSON.parse(data))
 }
+
+const {proposalList}=await import('./proposals.mjs')
+assert(proposalList([{title:'One < two & three',url:'https://github.com/'}]).includes('One &lt; two &amp; three'))
+// Consent tests use isolated browser substitutes and no network.
+const {runInNewContext}=await import('node:vm')
+const events=[],store=new Map(),handlers={}
+const button={closest:()=>({}),addEventListener:(name,fn)=>{handlers[name]=fn}}
+const context={
+  document:{referrer:'https://github.com/example?private=1',querySelector:()=>button,addEventListener(){}},
+  window:{addEventListener(){}},location:{pathname:'/data/',hostname:'opennut.org'},
+  navigator:{},URL,fetch:async(url,options)=>events.push([url,options]),
+  sessionStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}
+}
+runInNewContext(readFileSync('website/visit.js','utf8'),context)
+assert.equal(events.length,0)
+handlers.click()
+assert.equal(events.length,1)
+assert.equal(events[0][1].body,'["/data/","GitHub"]')
+handlers.click()
+assert.equal(store.size,0)

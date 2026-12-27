@@ -4,5 +4,9 @@
   },
   "devDependencies": {
     "ajv": "^8.21.0"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node analytics/validate.mjs && node build.mjs && node check.mjs && node analytics/test.mjs"
   }
 }

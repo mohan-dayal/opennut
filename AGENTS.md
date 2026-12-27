@@ -1,6 +1,6 @@
 # Working on OpenNut
 
-- Read README.md and CONTRIBUTING.md. Keep all public copy in plain English.
+- Read README.md, VALUES.md, CONTRIBUTING.md and .agents/skills/opennut/SKILL.md. Keep all public copy in plain English.
 - Use semantic HTML in pages/. Add routes and shared markup in build.mjs. Start each page with one h1 and include an introductory paragraph. Use descriptive links and stable section IDs.
 - Deliver static HTML. The only client script is the first-party aggregate counter. Avoid external fonts, other trackers, redundant schema markup and unnecessary dependencies. Keep website/style.css monochrome and justify new rules in the pull request.
 - Give illustrations meaningful alt text and intrinsic dimensions. Identify imagined scenes as concepts. Lazy-load below the fold.

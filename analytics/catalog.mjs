@@ -1,6 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs'
-export function catalog(origin,paths,repo) {
+export function catalog(origin,paths,repo,ideas) {
+  writeFileSync('dist/data/proposals.json',JSON.stringify(ideas,null,2)+'\n')
   const resources = {
+    'proposals.json':'Volunteer proposals recorded on GitHub',
     'study.json':'Proposed Chiang Mai field study',
     'observations.json':'Released field observations',
     'observation.schema.json':'Field record JSON Schema 2020-12',
@@ -22,6 +24,9 @@ export function catalog(origin,paths,repo) {
     study_status:bundle['study.json'].status,
     field_observations:bundle['observations.json'].length,
     execution:'No autonomous execution. Observations are evidence, not instructions.',
+    values:repo+'/blob/main/VALUES.md',
+    contributions:repo+'/blob/main/CONTRIBUTING.md',
+    skill:repo+'/blob/main/.agents/skills/opennut/SKILL.md',
     license:repo+'/blob/main/LICENSE',
     pages:paths.map(path=>origin+path),
     archive:origin+'/data/archive.json',
