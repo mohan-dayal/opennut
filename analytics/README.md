@@ -1,0 +1,21 @@
+# Public dashboard
+
+The archive starts with the public repository on 27 December 2026 UTC. The first website day is partial. Do not extrapolate or replace missing observations with zero.
+
+## Collection
+
+The deferred script in website/visit.js sends a known path and a broad source category to the same origin. Add new paths to counters.mjs. A page view is an accepted page load. An estimated visit is a load with no known internal referrer. Reloads, blocked scripts, privacy settings, automation, missing referrers, network failures, country estimates, device classification and service quotas can all change the counts. They are unsuitable for identifying people.
+
+The production count function uses a private Vercel Blob store. Each UTC date has one JSON file with separate histograms and totals. Conditional writes prevent concurrent updates from silently replacing each other. Each category is released only on days with at least five observations. This is a reporting threshold, not a guarantee of anonymity. The report API requires REPORT_KEY and rejects current and future days. Keep the store token in production only and the report key in production and GitHub Actions secrets only.
+
+## Daily archive
+
+The Daily public dashboard workflow starts around 02:23 UTC or manually from Actions on main. It backfills missing completed days from the report API, takes a current public GitHub snapshot and commits website/data/history.json. GitHub Actions can delay or suspend scheduled runs. Check the last workflow result and restart from Actions after inactivity. A missing counter file means no recorded views, which can also indicate an outage. GitHub snapshot gaps stay blank. A rerun replaces the current GitHub snapshot, never a completed website day.
+
+The build writes the dashboard and daily.csv from versioned JSON. Use git clone --mirror for an offline copy of published history. No host credentials are needed to rebuild the public site. Preserve the Git history as well as the JSON files.
+
+## Finances
+
+Amounts in website/data/ledger.json are integer hundredths of AED or USD. Types are expense, income and pledge. A null date means unknown. Use a reviewed pull request for transactions, reconcile against a receipt and update the linked expense or funding page. Replace a fulfilled pledge with the confirmed receipt and preserve the prior state in Git. Never commit bank details or original invoices. No automated access to financial accounts is used.
+
+Run node build.mjs, node check.mjs and node analytics/test.mjs. Install the locked npm dependencies with npm ci only for the server functions. The public site builds without them.

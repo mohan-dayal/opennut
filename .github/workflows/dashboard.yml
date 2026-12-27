@@ -1,0 +1,31 @@
+name: Daily public dashboard
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: dashboard
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect completed UTC days and current GitHub totals
+        env:
+          REPORT_KEY: ${{ secrets.REPORT_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node analytics/snapshot.mjs
+      - run: node build.mjs && node check.mjs
+      - name: Archive public numbers
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add website/data/history.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive OpenNut metrics for $(date -u +%F)"
+          git push origin HEAD:main

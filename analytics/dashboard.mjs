@@ -1,0 +1,88 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+const load = name => JSON.parse(readFileSync('website/data/'+name+'.json'))
+const escape = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const dateLabel = date => new Date(date).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
+const sum = values => values.reduce((a,b)=>a+b,0)
+function graph(title,points) {
+  if (!points.length) return ''
+  const peak = Math.max(1,...points.map(p=>p[1]))
+  const start = Date.parse(points[0][0])
+  const span = Date.parse(points.at(-1)[0])-start
+  const x = date => 45+530*(Date.parse(date)-start)/(span||1)
+  const y = n => 130-110*n/peak
+  const line = points.map(([date,n],i)=>{
+    const connected = i && Date.parse(date)-Date.parse(points[i-1][0])===86400000
+    return (connected?'L':'M')+x(date)+' '+y(n)
+  }).join(' ')
+  const dots = points.map(([date,n])=>'<circle cx="'+x(date)+'" cy="'+y(n)+'" r="3"><title>'+date+' · '+n+'</title></circle>').join('')
+  return `<figure><svg viewBox="0 0 600 170" role="img" aria-label="${title}, ${points.length} observations. Latest value ${points.at(-1)[1]}">
+  <path d="M45 20H575 M45 130H575" stroke="#bbb"/>
+  <text x="35" y="25" text-anchor="end">${peak}</text><text x="35" y="134" text-anchor="end">0</text>
+  <path d="${line}" fill="none" stroke="black" stroke-width="2"/>${dots}
+  <text x="45" y="156">${points[0][0]}</text>
+  ${span?'<text x="575" y="156" text-anchor="end">'+points.at(-1)[0]+'</text>':''}
+  </svg><figcaption>${title} · ${points.length===1?'First observation':'UTC'}</figcaption></figure>`
+}
+function breakdown(days) {
+  const regions = new Intl.DisplayNames('en',{type:'region'})
+  const sections = []
+  for(const [key,title] of Object.entries({country:'Countries',device:'Devices',browser:'Browsers',system:'Operating systems',source:'Referral channels',path:'Pages'})){
+    const counts = new Map()
+    for(const day of days) for(const [name,n] of Object.entries(day.groups[key]||{})){
+      if(Number.isSafeInteger(n) && n>=5) counts.set(name,(counts.get(name)||0)+n)
+    }
+    if(!counts.size) continue
+    const rows = [...counts].sort((a,b)=>b[1]-a[1]).map(([name,n])=>{
+      const label = key==='country' && /^[A-Z]{2}$/.test(name)?regions.of(name):name
+      return '<tr><th scope="row">'+escape(label)+'</th><td>'+n+'</td></tr>'
+    })
+    sections.push('<table><caption>'+title+' · '+(key==='path'?'page views':'estimated visits')+'</caption><tbody>'+rows.join('')+'</tbody></table>')
+  }
+  return sections.join('') || '<p>No groups have reached the publication threshold yet.</p>'
+}
+function money(ledger,type) {
+  const amounts = new Map()
+  for(const entry of ledger.filter(e=>e.type===type)){
+    if(!/^[A-Z]{3}$/.test(entry.currency)||!Number.isSafeInteger(entry.minor)) throw Error('Invalid ledger entry')
+    amounts.set(entry.currency,(amounts.get(entry.currency)||0)+entry.minor)
+  }
+  return [...amounts].map(([currency,n])=>currency+' '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2})).join(', ') || 'No confirmed entries'
+}
+export function dashboard(history=load('history'),ledger=load('ledger')) {
+  const {github,web,start}=history
+  const dates=[...new Set([...Object.keys(web),...Object.keys(github)])].sort()
+  const last=Object.keys(github).sort().at(-1)
+  const g=github[last]
+  const days=Object.values(web)
+  const end=Object.keys(web).sort().at(-1)
+  const points=(series,key)=>dates.filter(d=>series[d]).map(d=>[d,series[d][key]])
+  const total=key=>days.length?sum(days.map(d=>d[key])):'Pending'
+  const rows=dates.map(d=>[d,web[d]?.visits,web[d]?.views,github[d]?.stars,github[d]?.forks,github[d]?.watchers,github[d]?.openIssues,github[d]?.openPulls])
+  writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests',...rows.map(r=>r.join(','))].join('\n')+'\n')
+  return `<h1>Public dashboard</h1>
+<p>OpenNut’s public research record began on <time datetime="${start}">${dateLabel(start)}</time>, when we opened the GitHub repository. We archive new counts daily.</p>
+<nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
+<section id="reach"><h2>Website activity</h2>
+<p>${end?'From the start of counting through '+dateLabel(end)+'.':'The first report is scheduled for 28 December 2026 after 02:23 UTC.'} Counting began partway through the first day. Earlier traffic is unknown.</p>
+<dl class="metrics"><div><dt>Estimated visits</dt><dd>${total('visits')}</dd></div><div><dt>Page views</dt><dd>${total('views')}</dd></div></dl>
+${graph('Estimated visits per day',points(web,'visits'))}
+${graph('Page views per day',points(web,'views'))}
+<p>We count a visit when a page loads with an external or missing referrer. This estimates arrivals, not unique people. Repeat visits and some automated traffic can raise counts. Blockers and privacy preferences can lower them.</p>
+<h3>Where interest comes from</h3>
+<p>Each group needs at least five observations in a UTC day to appear. These totals include only qualifying days and may be lower than the overall figures. Countries are approximate. <a href="/privacy/">How we count</a></p>
+${breakdown(days)}</section>
+<section id="community"><h2>GitHub activity</h2>
+<p><a href="https://github.com/opennut-ai/opennut">opennut-ai/opennut</a> · ${dateLabel(last)}</p>
+<dl class="metrics">${[['Stars',g.stars],['Forks',g.forks],['Watchers',g.watchers],['Open issues',g.openIssues],['Open pull requests',g.openPulls]].map(([k,n])=>'<div><dt>'+k+'</dt><dd>'+n+'</dd></div>').join('')}</dl>
+${graph('GitHub stars',points(github,'stars'))}</section>
+<section id="money"><h2>Financial record</h2>
+<p>All recorded amounts to date. We enter verified transactions manually and keep currencies separate.</p>
+<dl><dt>Expenses</dt><dd>${money(ledger,'expense')} · <a href="/expenses/">Expense details</a></dd>
+<dt>Income received</dt><dd>${money(ledger,'income')}</dd>
+<dt>Pledged support</dt><dd>${money(ledger,'pledge')} · <a href="/investors/">Receipt unconfirmed</a></dd></dl></section>
+<section id="archive"><h2>Open data</h2>
+<p><a href="/data/daily.csv" download>Daily CSV</a> · <a href="/data/history.json">Full history (JSON)</a> · <a href="/data/ledger.json">Ledger (JSON)</a> · <a href="https://github.com/opennut-ai/opennut/tree/main/analytics">Methods and code</a></p>
+<p>Blank entries mean no observation. GitHub counts are snapshots. Website counts cover completed UTC days.</p>
+<table><caption>Latest 30 observations</caption><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Visits</th><th scope="col">Views</th><th scope="col">Stars</th></tr></thead>
+<tbody>${rows.slice(-30).reverse().map(([d,v,p,s])=>'<tr><th scope="row">'+d+'</th><td>'+(v??'—')+'</td><td>'+(p??'—')+'</td><td>'+(s??'—')+'</td></tr>').join('')}</tbody></table></section>`
+}

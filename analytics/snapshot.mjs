@@ -1,0 +1,30 @@
+import {readFileSync, writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const file='website/data/history.json'
+const history=JSON.parse(readFileSync(file))
+const iso=d=>d.toISOString().slice(0,10)
+const today=iso(new Date())
+async function json(url,token) {
+  const response=await fetch(url,{redirect:'error',headers:token?{authorization:'Bearer '+token}:{}})
+  if (!response.ok) throw Error(url+' returned '+response.status)
+  return response.json()
+}
+const base='https://api.github.com/repos/opennut-ai/opennut'
+const github=path=>json(base+path,process.env.GITHUB_TOKEN)
+const repo=await github('')
+const pulls=await github('/pulls?state=open&per_page=100')
+history.lastSnapshot=new Date().toISOString()
+history.github[today]={stars:repo.stargazers_count,forks:repo.forks_count,watchers:repo.subscribers_count,
+  openIssues:repo.open_issues_count-pulls.length,openPulls:pulls.length}
+assert(pulls.length<100)
+for (const n of Object.values(history.github[today])) assert(Number.isSafeInteger(n)&&n>=0)
+for(let t=new Date(history.start+'T00:00:00Z');iso(t)<today;t.setUTCDate(t.getUTCDate()+1)){
+  const date=iso(t)
+  if(history.web[date]) continue
+  const day=await json('https://opennut.org/api/report?date='+date,process.env.REPORT_KEY)
+  for(const n of [day.views,day.visits]) assert(Number.isSafeInteger(n)&&n>=0)
+  assert(day.visits<=day.views)
+  for(const group of Object.values(day.groups)) for(const n of Object.values(group)) assert(Number.isSafeInteger(n)&&n>=5)
+  history.web[date]=day
+}
+writeFileSync(file,JSON.stringify(history,null,2)+'\n')

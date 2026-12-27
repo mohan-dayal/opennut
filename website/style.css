@@ -28,3 +28,8 @@ table { width: 100%; border-collapse: collapse; text-align: left; font-size: 1re
 caption { text-align: left; margin-bottom: .6rem }
 th, td { padding: .45rem .2rem; border-bottom: 1px solid #ccc }
 td:last-child, th:last-child { text-align: right }
+.metrics { display: flex; flex-wrap: wrap; gap: 0 2rem }
+.metrics dt { font: 1rem Arial, sans-serif }
+.metrics dd { font-size: 2rem; font-variant-numeric: tabular-nums }
+figure svg { width: 100%; font: 15px Arial, sans-serif; margin-top: 1rem }
+table + table { margin-top: 1.5rem }

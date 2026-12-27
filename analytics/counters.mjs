@@ -1,0 +1,30 @@
+const sources = ['Internal','Direct or unknown','GitHub','Search','Social','Other website']
+const pages = ['/', '/industries/', '/team/', '/volunteer/', '/investors/', '/expenses/', '/coin/', '/privacy/', '/dashboard/']
+export function classify(path, source, headers) {
+  const ua = headers['user-agent'] || ''
+  if (!pages.includes(path) || !sources.includes(source) || !ua || /bot|spider|crawler|headless|preview|lighthouse|curl|wget/i.test(ua)) return
+  const code = headers['x-vercel-ip-country']
+  const country = /^[A-Z]{2}$/.test(code) ? code : 'Unknown'
+  const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? 'Tablet' : /Mobi|iPhone/i.test(ua) ? 'Phone' : 'Desktop or other'
+  const browser = /Edg/.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome family' : /Safari/.test(ua) ? 'Safari' : 'Other'
+  const system = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other'
+  return {path, source, country, device, browser, system}
+}
+export function increment(day, event) {
+  day.views++
+  const entry = event.source !== 'Internal'
+  if (entry) day.visits++
+  for (const [key,value] of Object.entries(event)) {
+    if (!entry && key !== 'path') continue
+    const group = day.groups[key] ??= {}
+    group[value] = (group[value] || 0) + 1
+  }
+  return day
+}
+export function publish({views,visits,groups}) {
+  const safe = {}
+  for (const [key,group] of Object.entries(groups)) {
+    safe[key] = Object.fromEntries(Object.entries(group).filter(([,n]) => n >= 5))
+  }
+  return {views,visits,groups:safe}
+}

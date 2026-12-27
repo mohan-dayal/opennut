@@ -6,7 +6,7 @@ assert(routes.includes('/'))
 for (const route of routes) {
   const html = read(route + 'index.html')
   assert.equal(html.match(/<h1>/g)?.length, 1, route)
-  assert(!/<script|{{/.test(html), route)
+  assert(!/<script|{{/.test(html.replace('<script defer src="/visit.js"></script>', '')), route)
   for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (url.startsWith('https://')) continue
     const {pathname,hash} = new URL(url, 'https://opennut.org' + route)
