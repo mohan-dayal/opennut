@@ -37,7 +37,6 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
     const a=event.target.closest('a[href]')
     if(!a)return
     const url=new URL(a.href)
-    if(a.hasAttribute('data-film'))return reportAction('Play film')
     if(url.hostname==='github.com')return reportAction('Visit GitHub')
     if(url.origin!==location.origin)return
     if(url.pathname.startsWith('/data/')&&/\.(csv|json|html)$/.test(url.pathname))return reportAction('Download data')
@@ -214,16 +213,7 @@ if (panel) {
     panel.addEventListener('mouseleave',()=>{clearTimeout(delay);if(hovering&&!panel.contains(document.activeElement))panel.open=false;hovering=false})
   }
 }
-const film=document.querySelector('[data-film]')
-film?.addEventListener('click',event=>{
-  event.preventDefault()
-  const frame=document.createElement('iframe')
-  frame.title='OpenNut introduction on YouTube'
-  frame.allow='autoplay; fullscreen'
-  frame.src='https://www.youtube-nocookie.com/embed/'+film.dataset.film+'?autoplay=1'
-  film.replaceWith(frame)
-  frame.focus()
-})
+document.querySelector('.launch video')?.addEventListener('playing',()=>reportAction('Play film'),{once:true})
 const position=document.querySelector('select[name=position]')
 if(position){
   const role=new URLSearchParams(location.search).get('role')

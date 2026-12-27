@@ -42,7 +42,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{film}}',film).replaceAll('{{filmCaption}}',process.env.LAUNCH_VIDEO_ID?'Amal Jose Alex · Sharjah, UAE · <a href="#message">Read the message</a>':'A possible research plot · Concept illustration').replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{film}}',film).replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>
