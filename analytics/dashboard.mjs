@@ -61,15 +61,21 @@ export function dashboard(history=load('history')) {
   const days=Object.values(web)
   const end=Object.keys(web).sort().at(-1)
   const points=(series,key)=>dates.filter(d=>series[d]).map(d=>[d,series[d][key]])
-  const total=key=>days.length?sum(days.map(d=>d[key])):'Pending'
+  const partial=history.partial
+  const recorded=partial?[...days,partial]:days
+  const total=key=>recorded.length?sum(recorded.map(d=>d[key])):'Pending'
+  const stamp=partial && dateLabel(partial.asOf)+' at '+partial.asOf.slice(11,16)+' UTC'
   const rows=dates.map(d=>[d,web[d]?.visits,web[d]?.views,github[d]?.stars,github[d]?.forks,github[d]?.watchers,github[d]?.openIssues,github[d]?.openPulls,github[d]?.contributors,github[d]?.commits])
   writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests,contributors,authored_commits',...rows.map(r=>r.join(','))].join('\n')+'\n')
   return `<h1>Public dashboard</h1>
 <p>OpenNut’s public research record began on <time datetime="${start}">${dateLabel(start)}</time>, when we opened the GitHub repository. We archive new counts daily.</p>
 <nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
 <section id="reach"><h2>Website activity</h2>
-<p>${end?'From the start of counting through '+dateLabel(end)+'.':'The first report is scheduled for 28 December 2026 after 02:23 UTC.'} Counting began partway through the first day. Earlier traffic is unknown.</p>
+<p>${partial?'Recorded through <time datetime="'+partial.asOf+'">'+stamp+'</time>.':end?'Recorded through '+dateLabel(end)+'.':'Awaiting the first snapshot.'} Counting began partway through 27 December 2026. Earlier traffic is unknown.</p>
 <dl class="metrics"><div><dt>Estimated visits</dt><dd>${total('visits')}</dd></div><div><dt>Page views</dt><dd>${total('views')}</dd></div></dl>
+${partial?'<p>The totals include '+partial.visits+' estimated visits and '+partial.views+' page views on '+dateLabel(partial.asOf)+' so far.</p>':''}
+${total('views')===0?'<p><strong>No opted-in views recorded.</strong> People may have visited without sharing counts.</p>':''}
+<p>We update daily around 02:23 UTC. Charts and breakdowns cover completed days only.${end?'':' The first charts will appear after the first UTC day closes.'}</p>
 ${graph('Estimated visits per day',points(web,'visits'))}
 ${graph('Page views per day',points(web,'views'))}
 <p>Only opted-in page loads contribute to these figures. We count a visit when a page loads with an external or missing referrer. This estimates arrivals, not unique people. Repeat visits and some automated traffic can raise counts. Blockers and privacy preferences can lower them.</p>
@@ -87,7 +93,7 @@ ${funding()}</section>
 <section id="archive"><h2>Open data</h2>
 <p><a href="/data/">Open data library</a> · <a href="/data/daily.csv" download>Daily CSV</a> · <a href="/data/history.json">Full history (JSON)</a> · <a href="/data/ledger.json">Ledger (JSON)</a> · <a href="https://github.com/opennut-ai/opennut/tree/main/analytics">Methods and code</a></p>
 <p>Browse the <a href="https://github.com/opennut-ai/opennut/tree/main/website/data">GitHub database</a> or check the <a href="https://github.com/opennut-ai/opennut/actions/workflows/dashboard.yml">daily pipeline</a>.</p>
-<p>Blank entries mean no observation. GitHub counts are snapshots. Website counts cover completed UTC days.</p>
+<p>Blank entries mean no observation. GitHub counts are snapshots. The table and daily CSV cover completed UTC days for website traffic. The JSON history also includes the latest partial day.</p>
 <table><caption>Latest 30 observations</caption><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Visits</th><th scope="col">Views</th><th scope="col">Stars</th></tr></thead>
 <tbody>${rows.slice(-30).reverse().map(([d,v,p,s])=>'<tr><th scope="row">'+d+'</th><td>'+(v??'—')+'</td><td>'+(p??'—')+'</td><td>'+(s??'—')+'</td></tr>').join('')}</tbody></table></section>`
 }

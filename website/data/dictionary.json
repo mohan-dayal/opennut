@@ -5,6 +5,7 @@
   "history.json": {
     "lastSnapshot": "UTC time of the latest GitHub snapshot",
     "github": "Daily point-in-time counts for opennut-ai/opennut. Watchers are subscribers. Open issues exclude open pull requests.",
+    "partial": "Current UTC day at the time of the snapshot. Only visits and views. Excluded from daily.csv and replaced on refresh.",
     "web": "Completed days only. Measurement requires opt-in. No visitor identifier or unique visitor metric.",
     "views": "Accepted page loads",
     "visits": "Estimated arrivals with an external or absent referrer",

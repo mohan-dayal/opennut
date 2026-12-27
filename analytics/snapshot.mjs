@@ -36,5 +36,10 @@ for(let t=new Date(history.start+'T00:00:00Z');iso(t)<today;t.setUTCDate(t.getUT
   for(const group of Object.values(day.groups)) for(const n of Object.values(group)) assert(Number.isSafeInteger(n)&&n>=5)
   history.web[date]=day
 }
+// Keep the partial UTC day out of the final archive and daily CSV.
+const {asOf,views,visits}=await json('https://opennut.org/api/report?date='+today,process.env.REPORT_KEY)
+assert(asOf.slice(0,10)===today && new Date(asOf).toISOString()===asOf)
+assert(Number.isSafeInteger(views) && Number.isSafeInteger(visits) && views>=visits && visits>=0)
+history.partial={asOf,views,visits}
 writeFileSync('website/data/contributors.json',JSON.stringify({asOf:history.lastSnapshot,head,people},null,2)+'\n')
 writeFileSync(file,JSON.stringify(history,null,2)+'\n')

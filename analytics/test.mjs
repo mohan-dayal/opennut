@@ -20,6 +20,13 @@ const csv=readFileSync('dist/data/daily.csv')
 try {
   const github=Object.fromEntries(['2026-12-27','2026-12-28'].map((d,i)=>[d,{stars:i,forks:0,watchers:0,openIssues:0,openPulls:0}]))
   const html=dashboard({start:'2026-12-27',github,web:{'2026-12-27':safe,'2026-12-28':{views:0,visits:0,groups:{}}}})
+  const partial={asOf:'2026-12-29T02:23:00.000Z',visits:1,views:2}
+  const snapshot=dashboard({start:'2026-12-27',github,web:{'2026-12-27':safe},partial})
+  assert(snapshot.includes('visits</dt><dd>6') && snapshot.includes('views</dt><dd>8'))
+  assert(!readFileSync('dist/data/daily.csv','utf8').includes('2026-12-29'))
+  const empty=dashboard({start:'2026-12-27',github,web:{},partial:{...partial,visits:0,views:0}})
+  assert(empty.includes('No opted-in views recorded') && !empty.includes('Estimated visits per day'))
+  dashboard({start:'2026-12-27',github,web:{'2026-12-27':safe,'2026-12-28':{views:0,visits:0,groups:{}}}})
   assert(html.includes('Thailand')&&html.includes('AED 953.56')&&html.includes('L575'))
   assert(readFileSync('dist/data/daily.csv','utf8').includes('2026-12-28,0,0,1'))
 } finally {writeFileSync('dist/data/daily.csv',csv)}
