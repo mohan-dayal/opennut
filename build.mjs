@@ -8,6 +8,7 @@ const pages = {
   team: ['Team', 'OpenNut founders, advisors and proposed governance'],
   volunteer: ['Volunteer', 'Volunteer with the Chiang Mai research project'],
   investors: ['Funding', 'Funding commitments and proposals for OpenNut'],
+  expenses: ['Expenses', 'OpenNut project expenses'],
   coin: ['Coin proposal', 'Status of the proposed OpenNut coin'],
   privacy: ['Privacy', 'Privacy and participation in OpenNut research']
 }
@@ -35,7 +36,7 @@ for (const key of paths) {
 <body>
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
-<nav aria-label="Main">${paths.slice(0,5).map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
+<nav aria-label="Main">${paths.slice(0,6).map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
 </header>
 <main>
 ${body}</main>

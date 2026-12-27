@@ -24,3 +24,7 @@ dd { margin: 0 0 1rem }
   .study { grid-template-columns: 29% 68%; align-items: baseline }
 }
 section > img { width: 100%; height: auto }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 1rem; font-variant-numeric: tabular-nums }
+caption { text-align: left; margin-bottom: .6rem }
+th, td { padding: .45rem .2rem; border-bottom: 1px solid #ccc }
+td:last-child, th:last-child { text-align: right }

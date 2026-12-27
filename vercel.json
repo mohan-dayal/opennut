@@ -1,1 +1,8 @@
-{"buildCommand":"node build.mjs && node check.mjs","outputDirectory":"dist","framework":null}
+{
+  "buildCommand": "node build.mjs && node check.mjs",
+  "outputDirectory": "dist",
+  "framework": null,
+  "redirects": [
+    { "source": "/lander", "destination": "/", "permanent": false }
+  ]
+}
