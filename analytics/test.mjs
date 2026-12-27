@@ -115,7 +115,7 @@ const pilot=JSON.parse(readFileSync('dist/data/pilot-01.json'))
 const pilotPage=readFileSync('dist/pilot/index.html','utf8')
 assert.equal(pilot.results,null)
 assert(classify('/pilot/','GitHub',headers))
-assert.equal(Object.values(pilot.groups).flat().length,28)
+assert.equal(Object.values(pilot.groups).flat().length,34)
 for (const [name,unit,value,ref] of Object.values(pilot.groups).flat()) {
   assert(value>=0 && (ref===null || ref>0))
   assert(pilotPage.includes(name) && pilotPage.includes(unit))
@@ -123,3 +123,35 @@ for (const [name,unit,value,ref] of Object.values(pilot.groups).flat()) {
 assert(pilotPage.includes('13 kcal</td><td>0.65%'))
 assert(pilotPage.includes('45 mg</td><td>50%'))
 assert.equal(archive.files['pilot-01-log.csv'].trim().split('\n').length,1)
+
+const budget=archive.files['pilot-01-budget.json']
+const sum=Object.values(budget.stages).flat().reduce((s,[,n,p])=>s+n*p,0)
+assert.equal(sum,42708)
+for(const price of ['49,115','60,155','27,621','34,521']) assert(pilotPage.split('฿'+price).length>=3)
+for(const kind of ['plants','environment','capture','actions']) assert.equal(archive.files['pilot-01-'+kind+'.csv'].trim().split('\n').length,1)
+const fieldbook=readFileSync('dist/data/pilot-01-fieldbook.html','utf8')
+assert(!fieldbook.includes('<script') && !fieldbook.includes('src="/'))
+assert.equal(fieldbook.match(/data:image\/svg\+xml/g).length,2)
+for(const [name,data] of Object.entries(archive.files)){
+  if(!name.startsWith('pilot-01')) continue
+  assert(fieldbook.includes('download="'+name+'"'))
+  assert(fieldbook.includes(readFileSync('dist/data/'+name).toString('base64')))
+}
+assert.equal(archive.files['pilot-01-transfer.json'].autonomous_execution_authorized,false)
+const yearlyStore={...storage,put:async(path,value,options)=>{
+  assert.equal(options.ttlDays,365)
+  assert.equal(options.access,'private')
+  records.set(path,value)
+}}
+const application={position:'uae-farm',role:'individual',email:form.email,availability:'month',offer:'Test for validation'}
+assert.equal((await register(application,yearlyStore,true))[0],400)
+const submitted=await register({...application,consent:'yes-365'},yearlyStore,true)
+assert.equal(submitted[0],201)
+assert([...records.keys()][0].startsWith('applications-v1/'))
+await register({action:'withdraw',code:submitted[2]},yearlyStore)
+assert.equal(records.size,1)
+await register({action:'withdraw',code:submitted[2]},yearlyStore,true)
+assert.equal(records.size,0)
+assert.equal((await register({...form,consent:'yes-365'},yearlyStore))[0],201)
+assert(classify('/roles/','Internal',headers))
+assert(!JSON.stringify(archive).includes('test@example.org'))

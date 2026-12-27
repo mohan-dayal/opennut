@@ -36,3 +36,4 @@ table + table { margin-top: 1.5rem }
 .bars { margin: 1.5rem 0; font: 1rem/1.5 Arial, sans-serif; font-variant-numeric: tabular-nums }
 .bars strong { float: right }
 .bars svg { display: block; margin: .35rem 0 1rem; clear: both }
+form select, form textarea, form input { max-width: 100%; box-sizing: border-box }

@@ -1,3 +1,5 @@
+import {roles,options} from './interest/roles.mjs'
+import { costing } from './analytics/budget.mjs'
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 import { proposals, proposalList } from './analytics/proposals.mjs'
@@ -11,6 +13,7 @@ const ideas = proposals(repo)
 const origin = process.env.SITE_URL || 'https://opennut.org'
 const pages = {
   '': ['Research', 'An ark for farming knowledge'],
+  roles: ['Open roles', 'Open volunteer and partner roles'],
   pilot: ['Pilot 01', 'Baby bok choy pilot in Chiang Mai'],
   industries: ['Applications', 'Four possible uses for open farm records'],
   volunteer: ['Volunteer', 'Volunteer with the Chiang Mai research project'],
@@ -28,7 +31,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{nutrition}}',nutrition).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>
@@ -67,3 +70,22 @@ writeFileSync('dist/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schema
 writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
 
 catalog(origin,paths.map(path),repo,ideas)
+
+// Field teams can take one script-free file to a plot with no connection.
+const pilotHtml=readFileSync('dist/pilot/index.html','utf8').split('<main>')[1].split('</main>')[0]
+const offline=pilotHtml
+  .replace('<p><a download href="/data/pilot-01-fieldbook.html">Save the offline field guide and templates</a></p>','')
+  .replaceAll('<details>','<details open>')
+  .replace(/src="(\/assets\/[a-z]+\.svg)"/g,(_,path)=>'src="data:image/svg+xml;base64,'+readFileSync('dist'+path).toString('base64')+'"')
+  .replace(/href="\/data\/(pilot-01[\w.-]*\.(csv|json))"/g,(_,file,ext)=>{
+    const mime=ext==='csv'?'text/csv':'application/json'
+    return 'download="'+file+'" href="data:'+mime+';base64,'+readFileSync('dist/data/'+file).toString('base64')+'"'
+  })
+  .replaceAll('" download>', '">')
+  .replaceAll('href="/','href="'+origin+'/')
+writeFileSync('dist/data/pilot-01-fieldbook.html',`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenNut · Pilot 01 field guide</title><style>${readFileSync('website/style.css','utf8')}</style></head>
+<body><main><small>OpenNut · Offline edition</small>
+<p>Save this file locally. The figures and pilot downloads are embedded. References and community links require a connection. Check the <a href="${origin}/pilot/">online edition</a> for revisions.</p>
+${offline}</main></body></html>`)

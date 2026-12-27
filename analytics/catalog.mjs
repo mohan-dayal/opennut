@@ -3,6 +3,12 @@ export function catalog(origin,paths,repo,ideas) {
   writeFileSync('dist/data/proposals.json',JSON.stringify(ideas,null,2)+'\n')
   const resources = {
     'proposals.json':'Volunteer proposals recorded on GitHub',
+    'pilot-01-actions.csv':'Blank decision and action log',
+    'pilot-01-transfer.json':'Proposed Chiang Mai to UAE transfer evaluation',
+    'pilot-01-plants.csv':'Blank individual plant log',
+    'pilot-01-environment.csv':'Blank environmental measurement log',
+    'pilot-01-budget.json':'Pilot 01 planning scenarios in THB, separate from spending',
+    'pilot-01-capture.csv':'Blank media index for private use only',
     'pilot-01.json':'Baby bok choy pilot plan and raw nutrient reference values',
     'pilot-01-log.csv':'Blank field log template for Pilot 01',
     'study.json':'Proposed Chiang Mai field study',

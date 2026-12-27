@@ -1,0 +1,26 @@
+<h1>Open roles</h1>
+<p>Help document the <a href="/pilot/">Chiang Mai pilot</a> or prepare for the <a href="/pilot/#transfer">UAE robotics mission</a>. These are volunteer invitations for individuals and organizations. Applying creates no appointment, paid position or partnership.</p>
+<p><a href="#apply">Apply privately</a> · <a href="#withdraw">Withdraw</a> · <a href="/volunteer/">Propose an idea publicly</a></p>
+<dl>{{roles}}</dl>
+<section id="apply">
+<h2>Apply privately</h2>
+<p>Choose one role per application. Tell us what you could do first. For advisory roles, describe your relevant experience and any conflicts. We may contact you by email to discuss fit. No GitHub account is required.</p>
+<form method="post" action="/api/apply">
+<p><label>Role<br><select name="position" required><option value="">Choose a role</option>{{options}}</select></label></p>
+<p><label>Applying as<br><select required name="role"><option value="">Choose one</option><option value="individual">An individual</option><option value="organization">An organization</option></select></label></p>
+<p><label>When could you start?<br><select required name="availability"><option value="">Choose one</option><option value="now">Within two weeks</option><option value="month">Within one month</option><option value="later">Later or flexible</option></select></label></p>
+<p><label>Relevant experience and first contribution<br><textarea required name="offer" rows="5" cols="28" maxlength="600"></textarea></label><br>Up to 600 characters. Leave out identity documents, exact addresses, private records and confidential material.</p>
+<p><label>Contact email<br><input required type="email" name="email" maxlength="254" autocomplete="email"></label></p>
+<p><label><input type="checkbox" required name="consent" value="yes-365"> I agree that Amal Jose Alex may store this application privately on Vercel for 365 days to review it and contact me about this role. Processing may occur outside my country.</label></p>
+<p>Save the withdrawal code on the confirmation screen. <a href="/privacy/#applications">Application privacy</a></p>
+<button type="submit">Send application</button>
+</form>
+</section>
+<section id="withdraw">
+<h2>Withdraw your application</h2>
+<p>Enter your private receipt code to delete your application. To change a submission, withdraw and reapply.</p>
+<form method="post" action="/api/apply"><input type="hidden" name="action" value="withdraw">
+<p><label>Withdrawal code<br><input required name="code" autocomplete="off" pattern="[a-f0-9]{48}" maxlength="48"></label></p>
+<button type="submit">Delete my application</button>
+</form>
+</section>

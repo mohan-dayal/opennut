@@ -8,5 +8,5 @@ export function nutrition(){
     }).join('\n')
     return `<table><caption>${title}</caption><thead><tr><th scope="col">Nutrient</th><th scope="col">Per 100 g</th><th scope="col">Daily share</th></tr></thead><tbody>${body}</tbody></table>`
   }).join('\n')
-  return tables+`<p>Sources include the <a href="${sources.composition}">USDA raw bok choy table published by University of Florida Extension</a>, <a href="${sources.daily_values}">FDA Daily Values</a> and the <a href="${sources.energy}">FDA energy guide</a>.</p>`
+  return tables+`<p>Sources include the <a href="${sources.composition}">USDA raw bok choy table published by University of Florida Extension</a>, the <a href="${sources.additional_composition}">USDA SR24 pak choi table (archived copy)</a> for cholesterol, B5, choline, copper, manganese and selenium, <a href="${sources.daily_values}">FDA Daily Values</a> and the <a href="${sources.energy}">FDA energy guide</a>.</p>`
 }
