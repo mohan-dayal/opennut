@@ -16,7 +16,7 @@ The build writes the dashboard and daily.csv from versioned JSON. Use git clone 
 
 ## Finances
 
-Amounts in website/data/ledger.json are integer hundredths of AED or USD. Types are expense, income and pledge. A null date means unknown. Use a reviewed pull request for transactions, reconcile against a receipt and update the linked expense or funding page. Replace a fulfilled pledge with the confirmed receipt and preserve the prior state in Git. Never commit bank details or original invoices. No automated access to financial accounts is used.
+Amounts in website/data/ledger.json are integer hundredths of AED or USD. Types are expense, income and personal_budget. The budget is held personally and excluded from income. The chart compares USD and AED at a stated planning rate and makes no assumption about reimbursement. A null date means unknown. Use a reviewed pull request for transactions, reconcile against a receipt and update the linked expense or funding page. Record any future transfer separately and review account status and chart labels before publication. Never commit bank details or original invoices. No automated access to financial accounts is used.
 
 Run node build.mjs, node check.mjs and node analytics/test.mjs. Install the locked npm dependencies with npm ci for the server functions and JSON Schema validation. The public site builds without them.
 

@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 import { proposals, proposalList } from './analytics/proposals.mjs'
 import { catalog } from './analytics/catalog.mjs'
+import { funding, expenseChart } from './analytics/finance.mjs'
 import { dashboard } from './analytics/dashboard.mjs'
 
 const repo = 'https://github.com/opennut-ai/opennut'
@@ -11,7 +12,7 @@ const pages = {
   '': ['Research', 'An ark for farming knowledge'],
   industries: ['Applications', 'Four possible uses for open farm records'],
   volunteer: ['Volunteer', 'Volunteer with the Chiang Mai research project'],
-  investors: ['Funding', 'Funding commitments and proposals for OpenNut'],
+  investors: ['Funding', 'OpenNut funding and personal budget'],
   expenses: ['Expenses', 'OpenNut project expenses'],
   dashboard: ['Dashboard', 'OpenNut public dashboard'],
   data: ['Open data', 'OpenNut public records and field observation schema'],
@@ -25,7 +26,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>

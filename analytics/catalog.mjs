@@ -9,7 +9,7 @@ export function catalog(origin,paths,repo,ideas) {
     'daily.csv':'Daily website and repository counts',
     'contributors.json':'Public GitHub usernames and main branch commit totals',
     'history.json':'Archive of daily aggregates and GitHub snapshots',
-    'ledger.json':'Financial ledger with pledges distinguished from receipts',
+    'ledger.json':'Personal budget, out-of-pocket expenses and confirmed receipts',
     'dictionary.json':'Definitions and limitations'
   }
   const bundle = {}

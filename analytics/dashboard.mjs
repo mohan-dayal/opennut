@@ -1,3 +1,4 @@
+import {funding} from './finance.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 const load = name => JSON.parse(readFileSync('website/data/'+name+'.json'))
 const escape = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -40,14 +41,6 @@ function breakdown(days) {
   }
   return sections.join('') || '<p>No groups have reached the publication threshold yet.</p>'
 }
-function money(ledger,type) {
-  const amounts = new Map()
-  for(const entry of ledger.filter(e=>e.type===type)){
-    if(!/^[A-Z]{3}$/.test(entry.currency)||!Number.isSafeInteger(entry.minor)) throw Error('Invalid ledger entry')
-    amounts.set(entry.currency,(amounts.get(entry.currency)||0)+entry.minor)
-  }
-  return [...amounts].map(([currency,n])=>currency+' '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2})).join(', ') || 'No confirmed entries'
-}
 function credits(){
   const {people,head}=load('contributors')
   const rows=people.map(({login,commits})=>{
@@ -60,7 +53,7 @@ function credits(){
 <p>We count commits on <a href="https://github.com/opennut-ai/opennut/commits/${escape(head)}/">main at the last snapshot</a> with a linked human GitHub account. Reviews, discussion, offline work and some co-authored changes are outside this count.</p>
 <a href="/volunteer/">Volunteer by submitting a proposal →</a>`
 }
-export function dashboard(history=load('history'),ledger=load('ledger')) {
+export function dashboard(history=load('history')) {
   const {github,web,start}=history
   const dates=[...new Set([...Object.keys(web),...Object.keys(github)])].sort()
   const last=Object.keys(github).sort().at(-1)
@@ -89,10 +82,8 @@ ${breakdown(days)}</section>
 ${graph('GitHub stars',points(github,'stars'))}
 ${credits()}</section>
 <section id="money"><h2>Financial record</h2>
-<p>All recorded amounts to date. We enter verified transactions manually and keep currencies separate.</p>
-<dl><dt>Expenses</dt><dd>${money(ledger,'expense')} · <a href="/expenses/">Expense details</a></dd>
-<dt>Income received</dt><dd>${money(ledger,'income')}</dd>
-<dt>Pledged support</dt><dd>${money(ledger,'pledge')} · <a href="/investors/">Receipt unconfirmed</a></dd></dl></section>
+<p><a href="/investors/">Outside investment is closed.</a> OpenNut has no bank account. We record verified expenses manually.</p>
+${funding()}</section>
 <section id="archive"><h2>Open data</h2>
 <p><a href="/data/">Open data library</a> · <a href="/data/daily.csv" download>Daily CSV</a> · <a href="/data/history.json">Full history (JSON)</a> · <a href="/data/ledger.json">Ledger (JSON)</a> · <a href="https://github.com/opennut-ai/opennut/tree/main/analytics">Methods and code</a></p>
 <p>Browse the <a href="https://github.com/opennut-ai/opennut/tree/main/website/data">GitHub database</a> or check the <a href="https://github.com/opennut-ai/opennut/actions/workflows/dashboard.yml">daily pipeline</a>.</p>

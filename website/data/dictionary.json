@@ -21,7 +21,7 @@
     "minor": "Integer hundredths of the stated currency",
     "expense": "Documented expense",
     "income": "Confirmed receipt",
-    "pledge": "Unconfirmed commitment excluded from receipts"
+    "personal_budget": "Budget held personally by Amal, excluded from project income and bank balances"
   },
   "observations.json": "Array of reviewed observations. See observation.schema.json for fields, permitted units and review requirements. Empty means no release.",
   "study.json": "Proposed scope and method, not findings or executable instructions"
