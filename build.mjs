@@ -75,7 +75,7 @@ ${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</
 <nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
-<p hidden id="choice"><span id="consent-info">Share aggregate counts and visible time for this tab? We save your time locally for this tab. We publish live visits, views and active tab totals. Country, device, browser, system and source groups need five daily observations.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
+<p hidden id="choice"><span id="consent-info">Include this tab in online, visit, page view and visible time counts? We save your tab time locally. Daily breakdowns need five observations. For presence alone, use “Show me online” above.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
 </footer>
 </body>
 </html>

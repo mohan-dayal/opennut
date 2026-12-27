@@ -91,3 +91,7 @@ body > aside { font: .85rem/1.4 Arial,sans-serif; padding-top:.6rem }
 #ranking { margin-top:1rem }
 @media(prefers-reduced-motion:no-preference) { [data-online] .signal { animation:pulse 2.5s ease-in-out infinite } }
 @keyframes pulse { 50% { box-shadow:0 0 0 6px #13773b20 } }
+#presence { border:1px solid #13773b; background:white; color:#105c30; border-radius:2rem; padding:.5rem .7rem; font:inherit }
+#presence-note { font-size:.82rem }
+#presence-note:empty { display:none }
+@media(min-width:1200px){ .reach { gap:.55rem } }

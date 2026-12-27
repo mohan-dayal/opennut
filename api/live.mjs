@@ -22,6 +22,6 @@ export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store')
   if (req.method !== 'GET' || process.env.VERCEL_ENV !== 'production') return res.status(404).end()
   const data = await live(history,read,Date.now())
-  res.setHeader('Vercel-CDN-Cache-Control','public, max-age=15')
+  res.setHeader('Vercel-CDN-Cache-Control','public, max-age=2')
   res.json(data)
 }

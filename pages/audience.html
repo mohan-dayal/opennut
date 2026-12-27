@@ -1,9 +1,9 @@
 <div class="reach">
 <details id="audience">
-<summary><span class="signal"></span> <span data-count="activeTabs">—</span> active tabs</summary>
+<summary><span class="signal"></span> <span data-count="activeTabs">—</span> online</summary>
 <div class="audience-body">
 <strong>Activity on OpenNut</strong>
-<p>Visible tabs that opted in during the last full minute. A person can open more than one tab.</p>
+<p>Estimated visible tabs sharing presence in the last 15–30 seconds. One person can open several tabs. “Show me online” shares a signal only, without a page or visitor ID.</p>
 <p><span data-count="today.visits">—</span> visits today · <span data-count="totals.views">—</span> page views since counting began</p>
 <p id="period"></p><p id="localtime"></p><p id="timer" hidden></p>
 <strong>Where visits came from</strong>
@@ -12,6 +12,8 @@
 <a href="/dashboard/#reach">Dashboard</a> · <a href="/dashboard/#spread">Growth</a> · <a href="/share/">Join</a>
 </div>
 </details>
+<button id="presence" aria-describedby="presence-note" hidden>Show me online</button>
+<span id="presence-note" role="status"></span>
 <span><span data-count="today.views">—</span> views today</span>
 <a href="/share/" id="share-link">Share ↗</a>
 </div>

@@ -22,5 +22,6 @@ CREATE OR REPLACE FUNCTION prune_opennut() RETURNS void LANGUAGE sql AS $$
  DELETE FROM quotas WHERE expires<=now();
  DELETE FROM members WHERE joined<=now()-interval '365 days';
  DELETE FROM metrics WHERE day<to_char((now() at time zone 'UTC')-interval '30 days','YYYY-MM-DD')
+ OR (dimension='pulses' AND label < floor(extract(epoch from now())/15-5)::bigint::text)
  OR (dimension='active' AND label::text < floor(extract(epoch from now())/60-5)::bigint::text);
 $$;

@@ -2,10 +2,14 @@
 const preview=document.body?.dataset.preview==='true'
 const invite=/^#join-([0-9a-f]{32})$/.exec(location.hash||'')?.[1]
 const shared=!!invite||location.hash==='#shared'
+const presence=document.querySelector('#presence')
+const note=document.querySelector('#presence-note')
+if(note&&!preview&&(navigator.doNotTrack==='1'||navigator.globalPrivacyControl))note.textContent='Counting off · browser privacy setting'
+let refreshLive=()=>{}
 if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl && !navigator.webdriver) {
   function count(first) {
     let source = 'Direct or unknown'
-    if (document.referrer) {
+    if (/^https?:/.test(document.referrer||'')) {
       const host = new URL(document.referrer).hostname.toLowerCase()
       source = /^(www\.)?opennut\.(org|ai)$/.test(host) || host === location.hostname ? 'Internal'
         : /(^|\.)github\.com$/.test(host) ? 'GitHub'
@@ -13,11 +17,11 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
         : /(^|\.)(x|linkedin|instagram|facebook|reddit|t|twitter)\.(com|co)$/.test(host) ? 'Social'
         : 'Other website'
     }
-    send([location.pathname,shared?'Shared link':source,first,claimMinute()])
+    send([location.pathname,shared?'Shared link':source,first])
   }
   function send(payload) {
-    fetch('/api/count', {method:'POST', credentials:'omit', referrerPolicy:'origin',
-      keepalive:true, headers:{'X-OpenNut-Consent':'aggregate-v2'}, body:JSON.stringify(payload)}).catch(() => {})
+    return fetch('/api/count', {method:'POST', credentials:'omit', referrerPolicy:'origin',
+      keepalive:true, headers:{'X-OpenNut-Consent':'aggregate-v2'}, body:JSON.stringify(payload)}).catch(() => null)
   }
   const toggle = document.querySelector('#consent')
   const choice=toggle.closest('p')
@@ -25,16 +29,31 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
   const label=document.querySelector('#consent-info')
   const key = 'opennut-counts-v4'
   let sent = false
-  const pulseKey = key+'-minute'
-  function claimMinute() {
-    if (document.visibilityState !== 'visible' || document.prerendering || sessionStorage.getItem(key) !== 'yes') return
-    const minute = String(Math.floor(Date.now()/60000))
-    if (sessionStorage.getItem(pulseKey) === minute) return
-    sessionStorage.setItem(pulseKey,minute)
-    return true
+  const onlineKey='opennut-presence-v1',pulseKey=onlineKey+'-slot'
+  const sharing=()=>sessionStorage.getItem(onlineKey)==='yes'||(!sessionStorage.getItem(onlineKey)&&sessionStorage.getItem(key)==='yes')
+  function describe(){
+    if(!presence)return
+    presence.hidden=false
+    presence.textContent=sharing()?'Hide me':'Show me online'
+    presence.setAttribute('aria-pressed',String(sharing()))
+    note.textContent=sharing()?'Connecting…':'You’re hidden'
   }
-  function pulse() {
-    if (claimMinute()) send(['visible'])
+  async function pulse(){
+    if(!sharing()||document.visibilityState!=='visible'||document.prerendering)return
+    const slot=String(Math.floor(Date.now()/15000))
+    if(sessionStorage.getItem(pulseKey)===slot){
+      if(note&&note.textContent==='Connecting…')note.textContent='Sharing online status'
+      return
+    }
+    sessionStorage.setItem(pulseKey,slot)
+    const response=await send(['online'])
+    if(!sharing()||sessionStorage.getItem(pulseKey)!==slot)return
+    if(!response?.ok){
+      if(note)note.textContent='Signal failed · retrying'
+      return
+    }
+    if(note)note.textContent='You’re included'
+    refreshLive()
   }
   function refresh(first=false) {
     const allowed = sessionStorage.getItem(key) === 'yes'
@@ -75,19 +94,31 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
     }
     refresh()
     pulse()
-    setInterval(pulse,15000)
+    describe()
+    setInterval(pulse,2500)
+    presence?.addEventListener('click',()=>{
+      const enable=!sharing()
+      sessionStorage.setItem(onlineKey,enable?'yes':'no')
+      if(enable&&!sessionStorage.getItem(key)){
+        sessionStorage.setItem(key,'no')
+        refresh()
+      }
+      describe()
+      pulse()
+    })
     document.addEventListener('visibilitychange',pulse)
     toggle.closest('p').hidden = false
-    decline?.addEventListener('click',()=>{sessionStorage.setItem(key,'no');refresh()})
+    decline?.addEventListener('click',()=>{sessionStorage.setItem(key,'no');sessionStorage.setItem(onlineKey,'no');describe();refresh()})
     toggle.addEventListener('click', () => {
-      if (sessionStorage.getItem(key) === 'yes') { sessionStorage.setItem(key,'no'); sessionStorage.removeItem(pulseKey) }
-      else sessionStorage.setItem(key,'yes')
+      if (sessionStorage.getItem(key) === 'yes') { sessionStorage.setItem(key,'no'); sessionStorage.setItem(onlineKey,'no') }
+      else {sessionStorage.setItem(key,'yes');sessionStorage.setItem(onlineKey,'yes')}
+      describe()
       refresh(true)
       pulse()
     })
     document.addEventListener('prerenderingchange',refresh)
     window.addEventListener('pageshow',refresh)
-  } catch { /* Storage unavailable. Leave measurement off. */ }
+  } catch { if(note)note.textContent='Counting off · storage unavailable' }
 }
 
 // Reading public numbers is independent of sharing counts.
@@ -123,11 +154,12 @@ if (panel) {
       const share=document.querySelector('#share-link')
       share.textContent=data.activeTabs?'Share ↗':'Invite a friend ↗'
       if(live)live.hidden=false
-      if(status)status.textContent='Updated '+stamp+' UTC · Refreshes every 30 seconds'
+      if(status)status.textContent='Updated '+stamp+' UTC · Refreshes every 5 seconds'
     }catch{invalidate()}finally{busy=false}
   }
+  refreshLive=update
   update()
-  setInterval(update,30000)
+  setInterval(update,5000)
   document.addEventListener('visibilitychange',update)
   document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.open=false})
   document.addEventListener('click',e=>{if(!panel.contains(e.target))panel.open=false})

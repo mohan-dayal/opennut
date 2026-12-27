@@ -1,5 +1,12 @@
-// A tab can send one presence signal per UTC minute. Never attach it to a page.
+// Count anonymous pulses, never add adjacent windows (the same tabs may span both).
+export const slotAt=ms=>Math.floor(ms/15000)
 export function record(day, event) {
+  if(event.slot!==undefined){
+    const pulses=day.pulses??={}
+    pulses[event.slot]=(pulses[event.slot]||0)+1
+    for(const k of Object.keys(pulses))if(+k<event.slot-1)delete pulses[k]
+    return day
+  }
   if(event.seconds){day.seconds=(day.seconds||0)+event.seconds;return day}
   if (event.minute !== undefined) {
     const active = day.active ??= {}
@@ -15,8 +22,8 @@ import {increment} from './counters.mjs'
 const date = ms => new Date(ms).toISOString().slice(0,10)
 export async function live(history, read, now) {
   const today = date(now)
-  const minute = Math.floor(now / 60000) - 1
-  const previous = date(minute * 60000)
+  const slot=slotAt(now)
+  const previous=date((slot-1)*15000)
   const days = {...history.web}
   // Bridge midnight until GitHub has archived the previous day.
   for (let i=0; i<30; i++) {
@@ -30,6 +37,6 @@ export async function live(history, read, now) {
   }
   const {views, visits} = days[today]
   const since=daysBack=>Object.entries(days).filter(([d])=>d>=date(now-daysBack*86400000)&&d<=today).reduce((n,[,v])=>n+v.visits,0)
-  return {week:since((new Date(now).getUTCDay()+6)%7),month:since(new Date(now).getUTCDate()-1),asOf:new Date(now).toISOString(), activeTabs:days[previous]?.active?.[minute] ?? 0,
+  return {week:since((new Date(now).getUTCDay()+6)%7),month:since(new Date(now).getUTCDate()-1),asOf:new Date(now).toISOString(), activeTabs:Math.max(days[today].pulses?.[slot]??0,days[previous]?.pulses?.[slot-1]??0),
     today:{views,visits}, totals}
 }

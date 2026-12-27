@@ -73,9 +73,9 @@ export function dashboard(history=load('history')) {
 <section id="reach"><h2>Live website activity</h2>
 <p id="live-status">Live counts require JavaScript. The saved report follows below.</p>
 <dl class="metrics" data-live hidden>
-${[['activeTabs','Active tabs last minute'],['today.visits','Visits today'],['totals.visits','Total visits'],['totals.sessions','Total opt-ins'],['today.views','Page views today'],['totals.views','Total page views']].map(([key,label])=>'<div><dt>'+label+'</dt><dd data-count="'+key+'">—</dd></div>').join('')}
+${[['activeTabs','Online now · estimated tabs'],['today.visits','Visits today'],['totals.visits','Total visits'],['totals.sessions','Total opt-ins'],['today.views','Page views today'],['totals.views','Total page views']].map(([key,label])=>'<div><dt>'+label+'</dt><dd data-count="'+key+'">—</dd></div>').join('')}
 </dl>
-<p>Only visitors who opt in are counted. Each visible tab sends one signal per minute. Total opt-ins count times sharing began in a tab. One person can contribute more than once. We cannot identify unique people.</p>
+<p>Only visitors who opt in are counted. Use “Show me online” for presence only. A visible tab signals every 15 seconds. We show the higher count from the current and previous intervals. Visits and views require separate analytics consent. Total opt-ins count times sharing began in a tab. One person can contribute more than once. We cannot identify unique people.</p>
 <p>Daily counts reset at midnight UTC. Totals start on 27 December 2026. <a href="/privacy/">Measurement and privacy</a></p>
 <h3>Saved daily report</h3>
 <p>${partial?'Recorded through <time datetime="'+partial.asOf+'">'+stamp+'</time>.':end?'Recorded through '+dateLabel(end)+'.':'Awaiting the first snapshot.'} Counting began partway through 27 December 2026. Earlier traffic is unknown.</p>

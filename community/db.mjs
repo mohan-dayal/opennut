@@ -23,8 +23,9 @@ export async function increment(c,date,items){
     ON CONFLICT(day,shard,dimension,label) DO UPDATE SET n=metrics.n+excluded.n`,
     [date,Math.floor(Math.random()*32),rows.map(r=>r[0]),rows.map(r=>r[1]),rows.map(r=>r[2]??1)])
 }
-export function metrics({page,first,minute,seconds}){
+export function metrics({page,first,minute,seconds,slot}){
   const counts=[]
+  if(slot!=null)counts.push(['pulses',String(slot)])
   if(minute!=null)counts.push(['active',String(minute)])
   if(seconds)counts.push(['total','seconds',seconds])
   if(page){
@@ -36,9 +37,9 @@ export function metrics({page,first,minute,seconds}){
   return counts
 }
 export async function merge(c,date,day){
-  const {rows}=await c.query('SELECT dimension,label,sum(n)::text AS n FROM metrics WHERE day=$1 GROUP BY dimension,label',[date])
+  const {rows}=await c.query(`SELECT dimension,label,sum(n)::text AS n FROM metrics WHERE day=$1 AND (dimension<>'pulses' OR label >= floor(extract(epoch from now())/15-3)::bigint::text) GROUP BY dimension,label`,[date])
   for(const {dimension:d,label:k,n} of rows){
-    const into=d==='total'?day:d==='active'?(day.active??={}):(day.groups[d]??={})
+    const into=d==='total'?day:['active','pulses'].includes(d)?(day[d]??={}):(day.groups[d]??={})
     into[k]=(into[k]||0)+Number(n)
   }
   return day

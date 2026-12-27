@@ -1,4 +1,5 @@
 import {classify} from '../analytics/counters.mjs'
+import {slotAt} from '../analytics/live.mjs'
 import {save} from '../analytics/storage.mjs'
 export default async function handler(req,res) {
   const h = req.headers
@@ -10,8 +11,10 @@ export default async function handler(req,res) {
   const now = Date.now()
   let event
   try {
-    const [path,source,first,visible] = JSON.parse(req.body)
-    if(path==='duration'&&Number.isInteger(source)&&source>0&&source<=60&&classify('/','Internal',h)){
+    const [path,source,first,visible] = typeof req.body==='string'?JSON.parse(req.body):req.body
+    if(path==='online'&&classify('/','Internal',h)){
+      event={slot:slotAt(now)}
+    } else if(path==='duration'&&Number.isInteger(source)&&source>0&&source<=60&&classify('/','Internal',h)){
       event={seconds:source}
     } else if (path === 'visible' && classify('/','Internal',h)) {
       event = {minute:Math.floor(now/60000)}
@@ -20,6 +23,7 @@ export default async function handler(req,res) {
       if (page) event = {page, first:first===true, minute:visible===true ? Math.floor(now/60000) : undefined}
     }
   } catch { return res.status(400).end() }
-  if (event) await save(new Date(now).toISOString().slice(0,10),event)
+  if (!event)return res.status(422).end()
+  await save(new Date(now).toISOString().slice(0,10),event)
   res.status(204).end()
 }
