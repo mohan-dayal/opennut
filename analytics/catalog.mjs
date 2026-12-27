@@ -3,6 +3,8 @@ export function catalog(origin,paths,repo,ideas) {
   writeFileSync('dist/data/proposals.json',JSON.stringify(ideas,null,2)+'\n')
   const resources = {
     'proposals.json':'Volunteer proposals recorded on GitHub',
+    'pilot-01.json':'Baby bok choy pilot plan and raw nutrient reference values',
+    'pilot-01-log.csv':'Blank field log template for Pilot 01',
     'study.json':'Proposed Chiang Mai field study',
     'observations.json':'Released field observations',
     'observation.schema.json':'Field record JSON Schema 2020-12',
@@ -42,6 +44,7 @@ export function catalog(origin,paths,repo,ideas) {
 
 ## Public resources
 
+- [Pilot 01](${origin}/pilot/): field plan, volunteer invitation and nutrition references
 - [Data library](${origin}/data/): interpretation, consent and release rules
 - [Catalog](${origin}/data/catalog.json): machine-readable index and status
 - [Complete public data](${index.archive}): one JSON download

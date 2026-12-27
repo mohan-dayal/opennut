@@ -110,3 +110,16 @@ assert.equal((await register({action:'withdraw',code:'bad'},storage))[0],400)
 assert.equal(records.size,1)
 assert.equal((await register({action:'withdraw',code:receipt[2]},storage))[0],200)
 assert.equal(records.size,0)
+
+const pilot=JSON.parse(readFileSync('dist/data/pilot-01.json'))
+const pilotPage=readFileSync('dist/pilot/index.html','utf8')
+assert.equal(pilot.results,null)
+assert(classify('/pilot/','GitHub',headers))
+assert.equal(Object.values(pilot.groups).flat().length,28)
+for (const [name,unit,value,ref] of Object.values(pilot.groups).flat()) {
+  assert(value>=0 && (ref===null || ref>0))
+  assert(pilotPage.includes(name) && pilotPage.includes(unit))
+}
+assert(pilotPage.includes('13 kcal</td><td>0.65%'))
+assert(pilotPage.includes('45 mg</td><td>50%'))
+assert.equal(archive.files['pilot-01-log.csv'].trim().split('\n').length,1)
