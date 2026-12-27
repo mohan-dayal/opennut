@@ -1,6 +1,6 @@
 export const actions=['Play film','Open pilot','Visit GitHub','Open community','Copy project link','Download data','Open roles','Open UAE brief','Open dashboard']
 const sources = ['Shared link','Internal','Direct or unknown','GitHub','Search','Social','Other website']
-const pages = ['/', '/uae/', '/share/', '/pilot/', '/roles/', '/industries/', '/volunteer/', '/investors/', '/expenses/', '/coin/', '/privacy/', '/dashboard/', '/data/']
+const pages = ['/', '/community/', '/uae/', '/share/', '/pilot/', '/roles/', '/industries/', '/volunteer/', '/investors/', '/expenses/', '/coin/', '/privacy/', '/dashboard/', '/data/']
 export function classify(path, source, headers) {
   const ua = headers['user-agent'] || ''
   if (!pages.includes(path) || !sources.includes(source) || !ua || /bot|spider|crawler|headless|preview|lighthouse|curl|wget/i.test(ua)) return
