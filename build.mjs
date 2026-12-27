@@ -24,6 +24,7 @@ const pages = {
   '': ['Research', 'An ark for farming knowledge'],
   uae: ['UAE setup','UAE setup partners for OpenNut'],
   share: ['Share','Share OpenNut'],
+  community: ['Community','OpenNut community ideas and collaboration'], 
   roles: ['Open roles', 'Open volunteer and partner roles'],
   pilot: ['Pilot 01', 'Baby bok choy pilot in Chiang Mai'],
   industries: ['Applications', 'Four possible uses for open farm records'],
@@ -42,7 +43,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{film}}',film).replaceAll('{{filmCaption}}',process.env.LAUNCH_VIDEO_ID?'Amal Jose Alex · Sharjah, UAE · <a href="#message">Read the message</a>':'A possible research plot · Concept illustration').replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{topics}}',topics.map(t=>'<li>'+t+'</li>').join('')).replaceAll('{{film}}',film).replaceAll('{{filmCaption}}',process.env.LAUNCH_VIDEO_ID?'Amal Jose Alex · Sharjah, UAE · <a href="#message">Read the message</a>':'A possible research plot · Concept illustration').replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>
@@ -64,14 +65,14 @@ ${preview?'<meta name="robots" content="noindex,nofollow">':''}
 ${preview?'<aside><strong>OpenNut staging</strong> · Review only. Submissions and visit recording are disabled.</aside>':''}
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
-<nav aria-label="Main">${['pilot','dashboard','data'].map(k => link(k,key)).join(' ')}</nav>
+<nav aria-label="Main">${['community','pilot','dashboard','data'].map(k => link(k,key)).join(' ')}</nav>
 <div class="reach">
 ${audience()}
 <details id="site-menu">
 <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary>
 <nav class="flyout" aria-label="Explore OpenNut">
 <div class="small-nav">${['pilot','dashboard','data'].map(k => link(k,key)).join(' ')}</div>
-${['volunteer','roles','uae','industries','expenses','investors'].map(k => link(k,key)).join(' ')}
+${['community','volunteer','roles','uae','industries','expenses','investors'].map(k => link(k,key)).join(' ')}
 <a href="${repo}">GitHub</a>
 </nav></details>
 </div></header>
@@ -79,7 +80,7 @@ ${['volunteer','roles','uae','industries','expenses','investors'].map(k => link(
 ${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{benchmarks}}',()=>readFileSync('pages/benchmarks.html','utf8')).replace('{{join}}',()=>join).replace('{{registration}}',()=>registration?readFileSync('pages/registration.html','utf8'):'<p>Community email registration is closed. Sharing the general project link requires no account. If you have an earlier receipt, you can <a href="/share/#manage">manage your entry</a>.</p>')}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
-<nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
+<nav aria-label="More">${link('community',key)} ${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
 <p hidden id="choice"><span id="consent-info">Share online status, visits, views, visible time and selected clicks? Time is also saved in this tab. For presence alone, open the online count and choose “Show me online”.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
