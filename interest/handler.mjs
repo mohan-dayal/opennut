@@ -14,7 +14,7 @@ export async function handle(req,res,application=false) {
   let result
   try {
     const body=typeof req.body==='string'?Object.fromEntries(new URLSearchParams(req.body)):req.body
-    result=await register(body,{list,put,del},application)
+    result=!application && body?.action!=='withdraw' ? [403,'New survey responses are paused.'] : await register(body,{list,put,del},application)
   } catch {
     result=[503,'We could not confirm the request. Please try again later.']
   }
