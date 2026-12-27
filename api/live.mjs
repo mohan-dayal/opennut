@@ -6,7 +6,18 @@ export default async function handler(req,res) {
     const result=await fetch('https://opennut.org/api/live',{redirect:'error'})
     res.setHeader('Cache-Control','no-store')
     if(!result.ok)return res.status(503).end()
-    return res.json(await result.json())
+    const data=await result.json()
+    const now=Date.parse(data.asOf)
+    // Use only archived days and today's production total during the preview.
+    if(data.week===undefined){
+      const date=new Date(now)
+      const since=n=>Object.entries(history.web).reduce((sum,[day,row])=>
+        day>=new Date(now-n*86400000).toISOString().slice(0,10)&&day<data.asOf.slice(0,10)?sum+row.visits:sum,data.today.visits)
+      data.week=since((date.getUTCDay()+6)%7)
+      data.month=since(date.getUTCDate()-1)
+      data.partialPeriods=true
+    }
+    return res.json(data)
   }
   res.setHeader('Cache-Control','no-store')
   if (req.method !== 'GET' || process.env.VERCEL_ENV !== 'production') return res.status(404).end()

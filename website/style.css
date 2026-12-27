@@ -77,3 +77,17 @@ body > aside { font: .85rem/1.4 Arial,sans-serif; padding-top:.6rem }
  main:has(.launch) { margin-top:1.4rem }
  .launch h1 { font-size:2.5rem }
 }
+.join-link,.join button,#example { display:inline-block; background:#111; color:white; padding:.65rem 1rem; font:1rem Arial,sans-serif; border:1px solid; text-decoration:none }
+.join input:not([type=checkbox]),.join select,#series { padding:.55rem; font:1rem Arial,sans-serif; max-width:100%; box-sizing:border-box }
+.join code { overflow-wrap:anywhere }
+.join button[hidden] { display:none }
+#branches details { margin-left:.8rem; border-left:1px solid #888; padding-left:.5rem }
+#branches span { display:block; margin-left:1rem }
+#timeline { font:1rem/1.6 Arial,sans-serif }
+#day,#ranking meter { width:100%; display:block; accent-color:#111; margin:.5rem 0 1rem }
+.spark { display:flex; height:8rem; align-items:end; gap:1px; border-bottom:1px solid; margin:1.2rem 0 .4rem }
+.spark button { flex:1; min-width:0; background:#111; padding:0; border:0 }
+.spark button:hover { background:#13773b }
+#ranking { margin-top:1rem }
+@media(prefers-reduced-motion:no-preference) { [data-online] .signal { animation:pulse 2.5s ease-in-out infinite } }
+@keyframes pulse { 50% { box-shadow:0 0 0 6px #13773b20 } }

@@ -2,7 +2,11 @@
   "buildCommand": "node analytics/validate.mjs && node build.mjs && node check.mjs",
   "outputDirectory": "dist",
   "framework": null,
-  "functions": {"api/live.mjs": {"includeFiles": "website/data/history.json"}},
+  "functions": {
+    "api/live.mjs": {
+      "includeFiles": "website/data/history.json"
+    }
+  },
   "redirects": [
     {
       "source": "/lander",
@@ -18,6 +22,12 @@
       "source": "/team/",
       "destination": "/volunteer/",
       "permanent": false
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/prune",
+      "schedule": "17 1 * * *"
     }
   ]
 }

@@ -11,7 +11,9 @@ export default async function handler(req,res) {
   let event
   try {
     const [path,source,first,visible] = JSON.parse(req.body)
-    if (path === 'visible' && classify('/','Internal',h)) {
+    if(path==='duration'&&Number.isInteger(source)&&source>0&&source<=60&&classify('/','Internal',h)){
+      event={seconds:source}
+    } else if (path === 'visible' && classify('/','Internal',h)) {
       event = {minute:Math.floor(now/60000)}
     } else {
       const page = classify(path,first===true && source==='Internal' ? 'Direct or unknown' : source,h)

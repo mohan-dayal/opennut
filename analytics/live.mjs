@@ -1,5 +1,6 @@
 // A tab can send one presence signal per UTC minute. Never attach it to a page.
 export function record(day, event) {
+  if(event.seconds){day.seconds=(day.seconds||0)+event.seconds;return day}
   if (event.minute !== undefined) {
     const active = day.active ??= {}
     active[event.minute] = (active[event.minute] || 0) + 1
@@ -28,6 +29,7 @@ export async function live(history, read, now) {
     for (const key of Object.keys(totals)) totals[key] += day[key] ?? 0
   }
   const {views, visits} = days[today]
-  return {asOf:new Date(now).toISOString(), activeTabs:days[previous]?.active?.[minute] ?? 0,
+  const since=daysBack=>Object.entries(days).filter(([d])=>d>=date(now-daysBack*86400000)&&d<=today).reduce((n,[,v])=>n+v.visits,0)
+  return {week:since((new Date(now).getUTCDay()+6)%7),month:since(new Date(now).getUTCDate()-1),asOf:new Date(now).toISOString(), activeTabs:days[previous]?.active?.[minute] ?? 0,
     today:{views,visits}, totals}
 }

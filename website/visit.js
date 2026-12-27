@@ -23,7 +23,7 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
   const choice=toggle.closest('p')
   const decline=document.querySelector('#decline')
   const label=document.querySelector('#consent-info')
-  const key = 'opennut-counts-v3'
+  const key = 'opennut-counts-v4'
   let sent = false
   const pulseKey = key+'-minute'
   function claimMinute() {
@@ -50,6 +50,29 @@ if (!preview && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl 
     }
   }
   try {
+    const timer=document.querySelector('#timer')
+    if(timer){
+      const elapsed=key+'-seconds'
+      let last=0
+      const measure=()=>{
+        const allowed=sessionStorage.getItem(key)==='yes'
+        const now=performance.now()
+        const seconds=allowed&&last?Math.min(60,Math.floor((now-last)/1000)):0
+        last=allowed&&document.visibilityState==='visible'?now:0
+        timer.hidden=!allowed
+        if(!allowed){sessionStorage.removeItem(elapsed);return}
+        const total=Number(sessionStorage.getItem(elapsed)||0)+seconds
+        sessionStorage.setItem(elapsed,String(total))
+        timer.textContent='Visible in this tab · '+Math.floor(total/60)+'m '+total%60+'s'
+        if(seconds)send(['duration',seconds])
+      }
+      setInterval(measure,30000)
+      document.addEventListener('visibilitychange',measure)
+      window.addEventListener('pagehide',()=>{measure();last=0})
+      window.addEventListener('pageshow',measure)
+      toggle.addEventListener('click',()=>queueMicrotask(measure))
+      measure()
+    }
     refresh()
     pulse()
     setInterval(pulse,15000)
@@ -75,6 +98,7 @@ if (panel) {
   let busy=false
   const invalidate=()=>{
     panel.removeAttribute('data-online')
+    for(const id of ['period','localtime'])document.getElementById(id).textContent=''
     for(const field of document.querySelectorAll('[data-count]'))field.textContent='—'
     if(live)live.hidden=true
     if(status)status.textContent='Live counts unavailable. See the saved report below.'
@@ -92,6 +116,9 @@ if (panel) {
         if(!Number.isSafeInteger(value)||value<0)throw Error()
         field.textContent=value.toLocaleString('en')
       }
+      const period=document.querySelector('#period')
+      if(period&&Number.isSafeInteger(data.week))period.textContent=data.week+' visits since Monday · '+data.month+' this month (UTC)'+(data.partialPeriods?' · Preview, archive gaps possible':'')
+      document.querySelector('#localtime').textContent='Updated '+new Date(data.asOf).toLocaleString(undefined,{timeZoneName:'short'})+' · Your local time'
       panel.dataset.online='true'
       const share=document.querySelector('#share-link')
       share.textContent=data.activeTabs?'Share ↗':'Invite a friend ↗'
@@ -133,12 +160,216 @@ if(copy&&navigator.clipboard){
     catch{copy.textContent='Copy the link above'}
   }
 }
-if(invite){
-  for(const a of document.querySelectorAll('a[href="/share/"]'))a.hash='join-'+invite
-  const parent=document.querySelector('input[name=parent]')
-  if(parent){
-    const tree=document.querySelector('input[name=tree]')
-    tree.addEventListener('change',()=>{parent.value=tree.checked?invite:''})
-    tree.closest('p').scrollIntoView({block:'center'})
+if(invite)for(const a of document.querySelectorAll('a[href="/share/"]'))a.hash='join-'+invite
+
+const el=id=>document.getElementById(id)
+const countryNames=()=>new Intl.DisplayNames('en',{type:'region',fallback:'none'})
+if(document.querySelector('#enrol'))setupCommunity()
+function setupCommunity(){
+  el('enrol').hidden=false
+  const storage='opennut-private-v2'
+  let code='',address='',link='',busy=false
+  const request=el('request'),verify=el('verify'),feedback=el('feedback')
+  const show=step=>{
+    el('returning').hidden=preview||step!==request
+    for(const node of [request,verify,el('branch')])node.hidden=node!==step
+    feedback.textContent=''
   }
+  const clear=()=>{
+    try{localStorage.removeItem(storage)}catch{}
+    code=address=link=''
+    for(const id of ['secret','personal','branches'])el(id).replaceChildren()
+    el('remember').checked=false
+    verify.reset()
+    request.reset()
+    show(request)
+  }
+  const remember=()=>{
+    try{
+      if(el('remember').checked)localStorage.setItem(storage,JSON.stringify({code,until:Date.now()+365*86400000}))
+      else localStorage.removeItem(storage)
+    }catch{el('remember').checked=false;feedback.textContent='Storage unavailable. Keep your private code separately.'}
+  }
+  function display(data){
+    show(el('branch'))
+    code=data.code||code
+    el('secret').textContent=code
+    el('invitations').hidden=!data.invite
+    if(!data.invite)return
+    link=preview?'Example only · opennut.org/#join-sample':'https://opennut.org/share/#join-'+data.invite
+    el('personal').textContent=link
+    if(data.inviteSent===false)feedback.textContent='Saved. Email delivery failed. Copy your invitation here.'
+    if(data.inviteSent===true)feedback.textContent='Invitation link sent to your inbox.'
+    const root=el('branches')
+    root.replaceChildren()
+    const nodes=[root]
+    for(const [i,p] of data.parents.entries()){
+      const box=document.createElement('details'),title=document.createElement('summary')
+      title.textContent='○ Signup '+(i+1)
+      box.open=p===0
+      box.append(title)
+      nodes[p].append(box)
+      nodes.push(box)
+    }
+    for(const node of nodes.slice(1))if(node.children.length===1){const leaf=document.createElement('span');leaf.textContent=node.firstChild.textContent;node.replaceWith(leaf)}
+    if(nodes.length===1)root.textContent='No connected invitations yet.'
+  }
+  async function call(body){
+    if(busy)return
+    busy=true
+    feedback.textContent='Working…'
+    try{
+      if(preview){
+        if(body.action==='request')return {sent:true}
+        if(body.action==='delete')return {removed:true}
+        if(body.pin!=='0123456789'||body.updates!=='yes')throw Error('Use sample code 0123456789 and check the research updates box.')
+        return {code:'Example only',invite:body.tree==='yes',parents:[0,0,1,1,2,4]}
+      }
+      const response=await fetch('/api/community',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
+      const data=await response.json()
+      if(!response.ok)throw Error(data.error||'Please try again.')
+      return data
+    }catch(e){feedback.textContent=e.message}finally{busy=false}
+  }
+  show(request)
+  el('restore').onsubmit=async event=>{
+    event.preventDefault()
+    const value=el('restore').elements.code.value
+    const data=await call({action:'view',code:value})
+    if(data){code=value;display(data);el('restore').reset()}
+  }
+  request.onsubmit=async event=>{
+    event.preventDefault()
+    address=request.elements.email.value
+    if(!(await call({action:'request',email:address})))return
+    show(verify)
+    feedback.textContent=preview?'Sample code · 0123456789':'Check your inbox. Your code expires in 15 minutes.'
+    verify.elements.pin.focus()
+  }
+  verify.onsubmit=async event=>{
+    event.preventDefault()
+    const data=Object.fromEntries(new FormData(verify))
+    data.pin=data.pin.toLowerCase()
+    const result=await call({...data,action:'verify',email:address,parent:data.tree?invite:undefined})
+    if(result){display(result);request.reset();verify.reset();address=''}
+  }
+  el('restart').onclick=clear
+  el('forget').onclick=clear
+  el('remember').onchange=remember
+  el('remove').onclick=async()=>{
+    if(confirm('Remove your membership and disconnect your invitations?')&&(await call({action:'delete',code}))?.removed){
+      clear();feedback.textContent='Membership deleted.'
+    }
+  }
+  el('copy-invite').onclick=async()=>{
+    try{await navigator.clipboard.writeText(link);feedback.textContent='Invitation copied.'}catch{feedback.textContent='Select the link to copy it.'}
+  }
+  if(!el('poll').hidden){
+    const names=countryNames(),options=[]
+    for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){
+      const id=String.fromCharCode(a,b),name=names.of(id)
+      if(name&&id!=='ZZ')options.push(new Option(name,id))
+    }
+    el('poll').querySelector('[name=country]').append(...options.sort((a,b)=>a.text.localeCompare(b.text)))
+  }
+  if(preview){
+    el('trial').hidden=false
+    request.elements.email.defaultValue='grower@example.org'
+    request.elements.email.readOnly=true
+    request.querySelector('button').textContent='Try signup'
+    el('remember').closest('p').hidden=el('copy-invite').hidden=true
+  }else{
+    try{
+      const entry=JSON.parse(localStorage.getItem(storage))
+      if(entry?.until>Date.now()){
+        code=entry.code
+        el('remember').checked=true
+        call({action:'view',code}).then(data=>{if(data)display(data)})
+      }else if(entry)clear()
+    }catch{}
+  }
+}
+
+if(document.querySelector('#spread'))timeline()
+async function timeline(){
+  const slider=el('day'),series=el('series'),sample=el('example'),notice=el('coverage')
+  let archive={},demo=false,dates=[],web={}
+  const names=countryNames()
+  function start(){
+    web=archive
+    if(demo){
+      web={}
+      for(let i=0;i<14;i++)web['2000-01-'+String(i+1).padStart(2,'0')]={
+        visibleSeconds:(i+4)*300,groups:{channel:{Independent:8+i,...(i?{Invited:5*i}:{})},
+          generation:{0:8+i,...(i?{1:5*i-(i>4?5:0)}:{}),...(i>4?{2:5}:{})},
+          source:{'Direct or unknown':10+i,'Shared link':6+i*5},topic:{Farming:5+i},country:{TH:10+i,AE:6+5*i},region:{TH:5+i}}}
+    }
+    dates=Object.keys(web).sort()
+    sample.textContent=demo?'Return to the real archive':'Explore sample data'
+    el('timeline').hidden=!dates.length
+    notice.textContent=demo?'Example only · Fictional signups and visits.':dates.length?'Published groups only · Cumulative through the selected day.':'Waiting for the first completed day.'
+    if(!dates.length)return
+    slider.max=slider.value=dates.length-1
+    slider.value=slider.max
+    render()
+  }
+  function render(){
+    const end=Number(slider.value),key=series.value
+    el('through').textContent=dates[end]
+    slider.setAttribute('aria-valuetext',dates[end])
+    const totals=new Map(),tree=new Map(),values=[]
+    const add=(map,row)=>{for(const [k,n] of Object.entries(row||{}))map.set(k,(map.get(k)||0)+n)}
+    for(const date of dates.slice(0,end+1)){
+      const {groups,visibleSeconds}=web[date]
+      const row=key==='seconds'?(visibleSeconds?{'Visible minutes':visibleSeconds/60}:{}):groups[key]
+      add(totals,row)
+      add(tree,groups.generation)
+      values.push(row&&Object.keys(row).length?[...totals.values()].reduce((n,v)=>n+v,0):null)
+    }
+    const chart=el('chart'),list=el('ranking'),branches=el('generations')
+    chart.replaceChildren();list.replaceChildren();branches.replaceChildren()
+    const max=Math.max(1,...values)
+    if(totals.size){
+      const bars=document.createElement('div')
+      bars.className='spark'
+      values.forEach((n,i)=>{
+        const bar=document.createElement('button')
+        bar.title=dates[i]+' · '+(n===null?'Unavailable':Math.round(n).toLocaleString('en'))
+        bar.setAttribute('aria-label',bar.title)
+        bar.tabIndex=-1
+        bar.style.height=(n?100*n/max:0)+'%'
+        bar.onclick=()=>{slider.value=i;render()}
+        bars.append(bar)
+      })
+      chart.append(bars)
+      const fmt=n=>Math.round(n).toLocaleString('en')
+      const sum=[...totals.values()].reduce((n,v)=>n+v,0)
+      chart.append(dates[0]+' → '+dates[end]+' · '+fmt(sum)+' '+series.selectedOptions[0].text.toLowerCase())
+      for(const [k,n] of [...totals].sort((a,b)=>b[1]-a[1])){
+        const line=document.createElement('div'),meter=document.createElement('meter')
+        meter.max=sum;meter.value=n
+        const name=['country','region'].includes(key)&&/^[A-Z]{2}$/.test(k)?names.of(k):k
+        line.append(name+' · '+fmt(n),meter)
+        list.append(line)
+      }
+    }else chart.textContent='No reportable values for this selection.'
+    if(!tree.size)branches.textContent='No generations have reached the daily threshold.'
+    for(const [depth,n] of [...tree].sort()){
+      const row=document.createElement('div')
+      row.style.marginLeft=parseInt(depth)*1.2+'rem'
+      row.textContent=(depth==='0'?'◉ Independent':'└─ ○ Level '+depth)+' · '+n.toLocaleString('en')
+      branches.append(row)
+    }
+  }
+  slider.oninput=series.onchange=render
+  el('copy-data').onclick=async()=>{
+    try{await navigator.clipboard.writeText('https://opennut.org/data/history.json');el('copy-data').textContent='Copied'}
+    catch{el('copy-data').textContent='Copy the download link'}
+  }
+  try{
+    const response=await fetch('/data/history.json',{credentials:'omit'})
+    archive=(await response.json()).web
+    start()
+  }catch{notice.textContent='Archive unavailable. Try again later.'}
+  if(preview){sample.hidden=false;sample.onclick=()=>{demo=!demo;start()}}
 }

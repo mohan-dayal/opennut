@@ -69,7 +69,7 @@ export function dashboard(history=load('history')) {
   writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests,contributors,authored_commits',...rows.map(r=>r.join(','))].join('\n')+'\n')
   return `<h1>Public dashboard</h1>
 <p>OpenNut’s public research record began on <time datetime="${start}">${dateLabel(start)}</time>, when we opened the GitHub repository. We archive new counts daily.</p>
-<nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
+<nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#spread">Invitations</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
 <section id="reach"><h2>Live website activity</h2>
 <p id="live-status">Live counts require JavaScript. The saved report follows below.</p>
 <dl class="metrics" data-live hidden>
@@ -89,6 +89,7 @@ ${graph('Page views per day',points(web,'views'))}
 <h3>Where interest comes from</h3>
 <p>Each group needs at least five observations in a UTC day to appear. These totals include only qualifying days and may be lower than the overall figures. Countries are approximate. <a href="/privacy/">How we count</a></p>
 ${breakdown(days)}</section>
+${readFileSync('pages/spread.html','utf8')}
 <section id="community"><h2>GitHub activity</h2>
 <p><a href="https://github.com/opennut-ai/opennut">opennut-ai/opennut</a> · ${dateLabel(last)}</p>
 <dl class="metrics">${[['Stars',g.stars],['Forks',g.forks],['Watchers',g.watchers],['Open issues',g.openIssues],['Open pull requests',g.openPulls]].map(([k,n])=>'<div><dt>'+k+'</dt><dd>'+n+'</dd></div>').join('')}</dl>

@@ -21,10 +21,12 @@ export function increment(day, event) {
   }
   return day
 }
-export function publish({views,visits,groups,sessions=0}) {
+export function publish({views,visits,groups,sessions=0,seconds=0}) {
   const safe = {}
   for (const [key,group] of Object.entries(groups)) {
     safe[key] = Object.fromEntries(Object.entries(group).filter(([,n]) => n >= 5))
   }
-  return {views,visits,sessions,groups:safe}
+  const result={views,visits,sessions,groups:safe}
+  if(sessions>=5&&seconds>0)result.visibleSeconds=seconds
+  return result
 }

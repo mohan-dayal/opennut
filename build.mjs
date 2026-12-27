@@ -9,6 +9,7 @@ import { funding, expenseChart } from './analytics/finance.mjs'
 import { nutrition } from './analytics/pilot.mjs'
 import { dashboard } from './analytics/dashboard.mjs'
 
+import {topics} from './community/topics.mjs'
 const preview = process.env.VERCEL_ENV === 'preview'
 const repo = 'https://github.com/opennut-ai/opennut'
 const ideas = proposals(repo)
@@ -54,19 +55,19 @@ ${preview?'<meta name="robots" content="noindex,nofollow">':''}
 <script defer src="/visit.js"></script>
 </head>
 <body${preview?' data-preview="true"':''}>
-${preview?'<aside><strong>OpenNut staging</strong> · Review only. Forms and visit recording are disabled.</aside>':''}
+${preview?'<aside><strong>OpenNut staging</strong> · Review only. Submissions and visit recording are disabled.</aside>':''}
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
 <nav aria-label="Main">${['pilot','volunteer','uae','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
 ${audience()}</header>
 <main>
-${preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body}</main>
+${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{join}}',()=>preview||process.env.COMMUNITY_ENABLED==='yes'?readFileSync('pages/join.html','utf8').replace('{{topics}}',topics.map(t=>'<option>'+t+'</option>').join('')).replace('id="poll" hidden',preview||process.env.COMMUNITY_POLL==='yes'?'id="poll"':'id="poll" hidden'):'<p id="updates">Email registration is temporarily closed.</p>')}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
 <nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
-<p hidden id="choice"><span id="consent-info">Share aggregate counts for this tab? We publish live visits, views and active tab totals. Country, device, browser, system and source groups need five daily observations.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
+<p hidden id="choice"><span id="consent-info">Share aggregate counts and visible time for this tab? We save your time locally for this tab. We publish live visits, views and active tab totals. Country, device, browser, system and source groups need five daily observations.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
 </footer>
 </body>
 </html>

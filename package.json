@@ -1,12 +1,14 @@
 {
   "dependencies": {
-    "@vercel/blob": "^3.0.1"
+    "@vercel/blob": "^3.0.1",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "ajv": "^8.21.0"
   },
   "private": true,
   "scripts": {
-    "test": "node analytics/validate.mjs && node build.mjs && node check.mjs && node analytics/test.mjs"
+    "test": "node analytics/validate.mjs && node build.mjs && node check.mjs && node analytics/test.mjs && node community/test.mjs"
   }
 }

@@ -1,0 +1,47 @@
+<section id="updates" class="join">
+<small>OpenNut community</small>
+<h2>Join the research community</h2>
+<p>Follow the farm trial, receive project news and invite others. Participation is voluntary and carries no financial rights.</p>
+<noscript>Enable JavaScript to use private registration.</noscript>
+<div id="enrol" hidden>
+<p id="trial" hidden><b>Practice signup</b> · Use the sample address below. The code appears here. No email or response leaves this page.</p>
+<form id="request" method="post">
+<label>Email address<br><input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+<button>Send a private code</button>
+<p>Use the same email to recover your link. Recovery replaces your old private code.</p>
+</form>
+<details id="returning"><summary>Use a saved private code</summary>
+<form method="post" id="restore">
+<label>Private code <input type="password" name="code" required pattern="[a-f0-9]{48}" maxlength="48" autocomplete="off"></label>
+<button>Open my branch</button>
+</form></details>
+<form id="verify" method="post" hidden>
+<label>One-time code<br><input name="pin" required pattern="[0-9a-fA-F]{10}" maxlength="10" autocomplete="one-time-code"></label>
+<p><label><input type="checkbox" name="updates" value="yes"> I’m 18 or older. I agree to receive OpenNut research news and to private storage of my email for up to 365 days. Required for new members.</label></p>
+<p><label><input type="checkbox" name="tree" value="yes"> Give me an invitation link and connect me to the person who invited me, if any. They and their inviters can see unnamed branches. They may guess who joined.</label></p>
+<details id="poll" hidden><summary>Optional · What brings you here?</summary>
+<p>For new members only. Each choice adds to a separate anonymous tally. Published daily groups of five or more can be copied permanently.</p>
+<label>Primary interest <select name="topic"><option value="">Skip</option>{{topics}}</select></label>
+<label>Country <select name="country"><option value="">Skip</option></select></label>
+</details>
+<p>Amal Jose Alex manages this list. Hosting, database and email providers may process data abroad. <a href="/privacy/#network">Privacy and deletion</a></p>
+<button>Verify and continue</button> <button type="button" id="restart">Start over</button>
+</form>
+<div id="branch" hidden>
+<h3>Your private access</h3>
+<p>Keep this code private. Anyone with it can view or remove your membership.</p>
+<code id="secret"></code>
+<p><label><input type="checkbox" id="remember"> Remember my private code on this device for up to a year</label></p>
+<div id="invitations" hidden>
+<h3>Your shareable link</h3>
+<p><code id="personal"></code> <button id="copy-invite">Copy invitation</button></p>
+<h3>Your invitation tree</h3>
+<p>Up to 500 signups across ten levels. Each circle represents one signup. Expand the branches to explore.</p>
+<div id="branches"></div>
+</div>
+<p><button id="forget">Sign out on this device</button> <button id="remove">Delete membership</button></p>
+</div>
+<p role="status" id="feedback"></p>
+</div>
+<a href="/dashboard/#spread">See how the community grows →</a>
+</section>
