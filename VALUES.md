@@ -2,6 +2,8 @@
 
 We believe this is God’s project. We see ourselves as particles in a larger whole, each able to carry a small piece of knowledge forward. We volunteer for universal harmony, so that people we may never meet can learn how to grow food.
 
+The story of Noah’s Ark inspires a practical question. If we could save seeds for the next generation, what knowledge would we need to save alongside them? We want people to know what grew, where it grew, what failed and how the harvest fed a family. That knowledge should outlive the people and institutions that first recorded it.
+
 ## How we work
 
 - **Put the work before the ego.** Everyone is a volunteer. A contribution earns acknowledgment, not a title or an exclusive claim. A commit count cannot measure a person’s worth.

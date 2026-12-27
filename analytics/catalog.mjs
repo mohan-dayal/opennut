@@ -19,6 +19,7 @@ export function catalog(origin,paths,repo,ideas) {
   }
   const index = {
     version:1, name:'OpenNut', homepage:origin+'/', repository:repo,
+    mission:'Inspired by Noah’s Ark, OpenNut aims to preserve farming and nutrition knowledge so communities can grow food again after a disaster.',
     public_record_started:bundle['history.json'].start,
     last_metrics_snapshot:bundle['history.json'].lastSnapshot,
     study_status:bundle['study.json'].status,
@@ -37,7 +38,7 @@ export function catalog(origin,paths,repo,ideas) {
   save('archive',{catalog:index,files:bundle})
   writeFileSync('dist/llms.txt',`# OpenNut
 
-> Open research on regenerative agriculture, nutrition and robotics. The Chiang Mai study is a proposal. No validated farm protocol or autonomous actions are available.
+> OpenNut is an open research project inspired by Noah’s Ark. Its goal is to preserve farming and nutrition knowledge for communities rebuilding after a disaster. The Chiang Mai study is a proposal. No validated farm protocol or autonomous actions are available.
 
 ## Public resources
 

@@ -8,7 +8,7 @@ const repo = 'https://github.com/opennut-ai/opennut'
 const ideas = proposals(repo)
 const origin = process.env.SITE_URL || 'https://opennut.org'
 const pages = {
-  '': ['Research', 'Open-source nutrition data for the universe'],
+  '': ['Research', 'An ark for farming knowledge'],
   industries: ['Applications', 'Four possible uses for open farm records'],
   volunteer: ['Volunteer', 'Volunteer with the Chiang Mai research project'],
   investors: ['Funding', 'Funding commitments and proposals for OpenNut'],
