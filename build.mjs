@@ -11,14 +11,12 @@ import { dashboard } from './analytics/dashboard.mjs'
 
 import {topics} from './community/topics.mjs'
 const preview = process.env.VERCEL_ENV === 'preview'
-const practice = preview || process.env.COMMUNITY_ENABLED !== 'yes'
-const join = readFileSync('pages/join.html','utf8')
+const registration = !preview && process.env.COMMUNITY_ENABLED==='yes' &&
+  process.env.DATABASE_URL && process.env.RESEND_API_KEY && process.env.COMMUNITY_KEY?.length>=32
+const join = registration ? readFileSync('pages/join.html','utf8')
   .replace('{{topics}}',topics.map(t=>'<option>'+t+'</option>').join(''))
-  .replace('id="poll" hidden',preview||(!practice&&process.env.COMMUNITY_POLL==='yes')?'id="poll"':'id="poll" hidden')
-  .replace('id="enrol" hidden',practice?'id="enrol" data-practice hidden':'id="enrol" hidden')
-  .replace('name="email" required',practice?'name="email" value="grower@example.org" readonly required':'name="email" required')
-  .replace('Join the research community',practice?'Try joining the community':'Join the research community')
-  .replace('Follow the farm trial, receive project news and invite others.',practice?'Try the invitation process with a sample account. Real email registration is closed.':'Follow the farm trial, receive project news and invite others.')
+  .replace('id="poll" hidden',process.env.COMMUNITY_POLL==='yes'?'id="poll"':'id="poll" hidden')
+  : '<p id="updates">Email registration is closed. You can <a href="/roles/">apply for a volunteer role</a> or <a href="/volunteer/">contribute through GitHub</a>.</p>'
 const repo = 'https://github.com/opennut-ai/opennut'
 const ideas = proposals(repo)
 const origin = process.env.SITE_URL || 'https://opennut.org'
@@ -62,7 +60,7 @@ for (const key of paths) {
 ${preview?'<meta name="robots" content="noindex,nofollow">':''}
 <script defer src="/visit.js"></script>
 </head>
-<body${preview?' data-preview="true"':''}${practice?' data-practice':''}>
+<body${preview?' data-preview="true"':''}>
 ${preview?'<aside><strong>OpenNut staging</strong> · Review only. Submissions and visit recording are disabled.</aside>':''}
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
@@ -78,7 +76,7 @@ ${['volunteer','roles','uae','industries','expenses','investors'].map(k => link(
 </nav></details>
 </div></header>
 <main>
-${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{benchmarks}}',()=>readFileSync('pages/benchmarks.html','utf8')).replace('{{join}}',()=>join).replace('Join the community',practice?'Try the community demo':'Join the community')}</main>
+${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{benchmarks}}',()=>readFileSync('pages/benchmarks.html','utf8')).replace('{{join}}',()=>join).replace('{{registration}}',()=>registration?readFileSync('pages/registration.html','utf8'):'<p>Community email registration is closed. Sharing the general project link requires no account. If you have an earlier receipt, you can <a href="/share/#manage">manage your entry</a>.</p>')}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
 <nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}

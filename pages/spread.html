@@ -1,8 +1,7 @@
 <section id="spread">
 <small>Community · Daily archive</small>
 <h2>How OpenNut spreads</h2>
-<p>Slide through completed days to see how people found the project. The public tree groups signups by distance from an original invitation. Only you can open <a href="/share/#updates">your private branch</a> with your code.</p>
-<button id="example" hidden>Explore sample data</button>
+<p>See where visitors came from on completed UTC days. The <a href="#reach">live overview</a> includes today.</p>
 <p id="coverage" role="status">Waiting for the first completed day.</p>
 <div id="timeline" hidden>
 <label for="day">Through <strong id="through"></strong> UTC</label>
@@ -10,9 +9,9 @@
 <label>Show <select id="series"><option value="channel">Verified signups</option><option value="source">Visit sources</option><option value="country">Visitor countries</option><option value="region">Signup countries</option><option value="topic">Interests</option><option value="seconds">Visible time in minutes</option></select></label>
 <div id="chart"></div>
 <div id="ranking"></div>
-<h3>Invitation tree by generation</h3>
+<h3 id="tree-heading" hidden>Invitation tree by generation</h3>
 <div id="generations"></div>
 </div>
-<p>Groups need five observations per UTC day. Time requires five opt-ins. Missing or withheld values stay blank. Published totals can undercount. A signup without a connected invitation counts as independent. Countries and interests are never paired. Visible time measures foreground tabs, including idle time.</p>
-<p><a href="/data/history.json">Download daily JSON</a> · <button id="copy-data">Copy data link</button> · <a href="/share/">Join OpenNut</a></p>
+<p>Groups need five observations per UTC day. Time requires five opt-ins. Missing or withheld values stay blank. Published totals can undercount. Visible time measures foreground tabs, including idle time.</p>
+<p><a href="/data/history.json">Download daily JSON</a> · <button id="copy-data">Copy data link</button> · <a href="/share/">Share OpenNut</a></p>
 </section>

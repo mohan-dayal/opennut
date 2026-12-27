@@ -34,7 +34,11 @@ export async function live(history, read, now) {
   for (let i=0; i<30; i++) {
     const key = date(now - i*86400000)
     if (key < history.start) break
-    if (!days[key] || previous === key) days[key] = (await read(key)).day
+    if (!days[key] || previous === key) {
+      const {day}=await read(key)
+      if(days[key])days[key]={...days[key],pulses:day.pulses}
+      else if(key===today||day.views||day.visits||day.sessions||day.pulses||day.seconds||Object.keys(day.groups||{}).length)days[key]=day
+    }
   }
   const totals = {views:0, visits:0, sessions:0}
   for (const day of Object.values(days)) {

@@ -255,13 +255,12 @@ const el=id=>document.getElementById(id)
 const countryNames=()=>new Intl.DisplayNames('en',{type:'region',fallback:'none'})
 if(document.querySelector('#enrol'))setupCommunity()
 function setupCommunity(){
-  const practice=el('enrol').hasAttribute('data-practice')
   el('enrol').hidden=false
   const storage='opennut-private-v2'
   let code='',address='',link='',busy=false
   const request=el('request'),verify=el('verify'),feedback=el('feedback')
   const show=step=>{
-    el('returning').hidden=practice||step!==request
+    el('returning').hidden=step!==request
     for(const node of [request,verify,el('branch')])node.hidden=node!==step
     feedback.textContent=''
   }
@@ -286,7 +285,7 @@ function setupCommunity(){
     el('secret').textContent=code
     el('invitations').hidden=!data.invite
     if(!data.invite)return
-    link=practice?'Example only · opennut.org/#join-sample':'https://opennut.org/share/#join-'+data.invite
+    link='https://opennut.org/share/#join-'+data.invite
     el('personal').textContent=link
     if(data.inviteSent===false)feedback.textContent='Saved. Email delivery failed. Copy your invitation here.'
     if(data.inviteSent===true)feedback.textContent='Invitation link sent to your inbox.'
@@ -309,12 +308,6 @@ function setupCommunity(){
     busy=true
     feedback.textContent='Working…'
     try{
-      if(practice){
-        if(body.action==='request')return {sent:true}
-        if(body.action==='delete')return {removed:true}
-        if(body.pin!=='0123456789'||body.updates!=='yes')throw Error('Use sample code 0123456789 and check the research updates box.')
-        return {code:'Example only',invite:body.tree==='yes',parents:[0,0,1,1,2,4]}
-      }
       const response=await fetch('/api/community',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
       const data=await response.json()
       if(!response.ok)throw Error(data.error||'Please try again.')
@@ -333,7 +326,7 @@ function setupCommunity(){
     address=request.elements.email.value
     if(!(await call({action:'request',email:address})))return
     show(verify)
-    feedback.textContent=practice?'Sample code · 0123456789':'Check your inbox. Your code expires in 15 minutes.'
+    feedback.textContent='Check your inbox. Your code expires in 15 minutes.'
     verify.elements.pin.focus()
   }
   verify.onsubmit=async event=>{
@@ -362,15 +355,6 @@ function setupCommunity(){
     }
     el('poll').querySelector('[name=country]').append(...options.sort((a,b)=>a.text.localeCompare(b.text)))
   }
-  if(practice){
-    el('trial').hidden=false
-    verify.elements.pin.defaultValue='0123456789'
-    verify.elements.pin.readOnly=true
-    request.elements.email.defaultValue='grower@example.org'
-    request.elements.email.readOnly=true
-    request.querySelector('button').textContent='Try signup'
-    el('remember').closest('p').hidden=el('copy-invite').hidden=true
-  }else{
     try{
       const entry=JSON.parse(localStorage.getItem(storage))
       if(entry?.until>Date.now()){
@@ -379,29 +363,30 @@ function setupCommunity(){
         call({action:'view',code}).then(data=>{if(data)display(data)})
       }else if(entry)clear()
     }catch{}
-  }
 }
 
 if(document.querySelector('#spread'))timeline()
 async function timeline(){
-  const slider=el('day'),series=el('series'),sample=el('example'),notice=el('coverage')
-  let archive={},demo=false,dates=[],web={}
+  const slider=el('day'),series=el('series'),notice=el('coverage')
+  let dates=[],web={}
   const names=countryNames()
   function start(){
-    web=archive
-    if(demo){
-      web={}
-      for(let i=0;i<14;i++)web['2000-01-'+String(i+1).padStart(2,'0')]={
-        visibleSeconds:(i+4)*300,groups:{channel:{Independent:8+i,...(i?{Invited:5*i}:{})},
-          generation:{0:8+i,...(i?{1:5*i-(i>4?5:0)}:{}),...(i>4?{2:5}:{})},
-          source:{'Direct or unknown':10+i,'Shared link':6+i*5},topic:{Farming:5+i},country:{TH:10+i,AE:6+5*i},region:{TH:5+i}}}
-    }
     dates=Object.keys(web).sort()
-    sample.textContent=demo?'Return to the real archive':'Explore sample data'
     el('timeline').hidden=!dates.length
-    notice.textContent=demo?'Example only · Fictional signups and visits.':dates.length?'Published groups only · Cumulative through the selected day.':'Waiting for the first completed day.'
+    notice.textContent=dates.length?'Published groups only · Cumulative through the selected day.':'Waiting for the first completed day.'
     if(!dates.length)return
-    slider.max=slider.value=dates.length-1
+    for(const option of series.options){
+      const k=option.value
+      option.hidden=!dates.some(d=>k==='seconds'?web[d].visibleSeconds:Object.keys(web[d].groups[k]||{}).length)
+    }
+    const first=[...series.options].find(o=>!o.hidden)
+    if(!first){
+      el('timeline').hidden=true
+      notice.textContent='No visitor groups have reached the daily reporting threshold.'
+      return
+    }
+    series.value=first.value
+    slider.max=dates.length-1
     slider.value=slider.max
     render()
   }
@@ -445,7 +430,7 @@ async function timeline(){
         list.append(line)
       }
     }else chart.textContent='No reportable values for this selection.'
-    if(!tree.size)branches.textContent='No generations have reached the daily threshold.'
+    el('tree-heading').hidden=!tree.size
     for(const [depth,n] of [...tree].sort()){
       const row=document.createElement('div')
       row.style.marginLeft=parseInt(depth)*1.2+'rem'
@@ -460,10 +445,9 @@ async function timeline(){
   }
   try{
     const response=await fetch('/data/history.json',{credentials:'omit'})
-    archive=(await response.json()).web
+    web=(await response.json()).web
     start()
   }catch{notice.textContent='Archive unavailable. Try again later.'}
-  if(document.body.hasAttribute('data-practice')){sample.hidden=false;sample.onclick=()=>{demo=!demo;start()}}
 }
 
 // Combine the public archive with newer daily totals without replaying partial snapshots.

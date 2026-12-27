@@ -75,7 +75,7 @@ export function dashboard(history=load('history')) {
   writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests,contributors,authored_commits,visible_seconds,actions',...rows.map(r=>r.join(','))].join('\n')+'\n')
   return `<h1>Public dashboard</h1>
 <p>OpenNut’s public research record began on <time datetime="${start}">${dateLabel(start)}</time>, when we opened the GitHub repository. We archive new counts daily.</p>
-<nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#spread">Invitations</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
+<nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#spread">Visitor sources</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
 <section id="reach">
 {{benchmarks}}
 ${readFileSync('pages/progress.html','utf8')}

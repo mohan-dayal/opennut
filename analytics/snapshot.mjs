@@ -31,6 +31,7 @@ for(let t=new Date(history.start+'T00:00:00Z');iso(t)<today;t.setUTCDate(t.getUT
   const date=iso(t)
   if(history.web[date] || Date.parse(today)-t.getTime()>=30*86400000) continue
   const day=await json('https://opennut.org/api/report?date='+date,process.env.REPORT_KEY)
+  if(day===null)continue
   for(const n of [day.views,day.visits,day.sessions]) assert(Number.isSafeInteger(n)&&n>=0)
   assert(day.visits<=day.views)
   for(const group of Object.values(day.groups)) for(const n of Object.values(group)) assert(Number.isSafeInteger(n)&&n>=5)

@@ -1,6 +1,6 @@
 # Community release checklist
 
-Staging runs a local example. It cannot accept real members or send mail. The example timeline is fictional and never enters JSON. The old invitation endpoint accepts view and withdrawal only. Existing unverified addresses are never imported.
+Staging cannot accept members or send mail. The timeline uses only archived public counts. The old invitation endpoint accepts view and withdrawal only. Existing unverified addresses are never imported.
 
 1. Approve a private managed PostgreSQL region, processor terms, access controls, a budget with alerts, encrypted backups, restore and deletion procedures. Use pooled TLS with certificate verification and a restricted service role. Apply schema.sql first. Do not expose these tables through a public data API. Test prune_opennut and restore into isolation before launch. After restoration reconcile withdrawals and expiries before permitting sends. Keep manual contact exports out of Git and logs.
 2. In production only configure DATABASE_URL, COMMUNITY_KEY (independent random secret, 32 bytes or more), CRON_SECRET and RESEND_API_KEY for a verified opennut.org sender. Disable email tracking. Require Vercel firewall limits on the POST routes. Monitor daily prune at 01:17 UTC, mail errors, abuse, delivery quotas, pool queues and function errors. Request limits are conservative, including 500 code requests per hour across the service. Each verified invitation can generate a second email. Test on isolated infrastructure with consenting addresses first. Do not log request bodies.

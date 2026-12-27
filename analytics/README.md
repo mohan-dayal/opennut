@@ -10,7 +10,7 @@ The production count function uses a private Vercel Blob store. Staging counters
 
 ## Daily archive
 
-The Daily public dashboard workflow starts around 02:23 UTC or manually from Actions on main. It backfills missing completed days within the 30-day counter window from the report API, takes a current public GitHub snapshot and commits website/data/history.json and website/data/contributors.json. GitHub Actions can delay or suspend scheduled runs. Check the last workflow result and restart from Actions after inactivity. A missing counter file means no recorded views, which can also indicate an outage. GitHub snapshot gaps stay blank. A rerun replaces the current GitHub snapshot, never a completed website day.
+The Daily public dashboard workflow starts around 02:23 UTC or manually from Actions on main. It backfills missing completed days within the 30-day counter window from the report API, takes a current public GitHub snapshot and commits website/data/history.json and website/data/contributors.json. GitHub Actions can delay or suspend scheduled runs. Check the last workflow result and restart from Actions after inactivity. Missing completed-day counters stay blank. The next run retries within the backfill window. GitHub snapshot gaps stay blank. A rerun replaces the current GitHub snapshot, never a completed website day.
 
 The build writes the dashboard and daily.csv from versioned JSON. Use git clone --mirror for an offline copy of published history. No host credentials are needed to rebuild the public site. Preserve the Git history as well as the JSON files.
 

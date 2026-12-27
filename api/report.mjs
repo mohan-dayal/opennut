@@ -10,5 +10,8 @@ export default async function handler(req,res) {
     return res.json({asOf:now,views,visits})
   }
   if (!/^\d{4}-\d\d-\d\d$/.test(date) || date < '2026-12-27' || date >= new Date().toISOString().slice(0,10)) return res.status(400).end()
-  res.json(publish((await read(date)).day))
+  const {day}=await read(date)
+  // A missing daily counter cannot establish that there were zero views.
+  if(!day.views&&!day.visits&&!day.sessions&&!day.seconds&&!day.pulses&&!Object.keys(day.groups||{}).length)return res.json(null)
+  res.json(publish(day))
 }
