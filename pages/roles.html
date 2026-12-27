@@ -1,15 +1,20 @@
-<h1>Open roles</h1>
+<h1>Register your contribution</h1>
+<p><strong><a href="/farms/">Partner with a farm</a></strong> · <a href="/farms/#invite">Refer a grower</a> · <a href="/roles/#apply">Volunteer or offer a device</a></p>
 <p>Help document the <a href="/pilot/">Chiang Mai pilot</a> or prepare for the <a href="/pilot/#transfer">UAE robotics mission</a>. These are volunteer invitations. <a href="/uae/">UAE setup advisers</a> may also propose professional fees. Applying creates no appointment, paid position or partnership.</p>
 <p><a href="#apply">Apply privately</a> · <a href="#withdraw">Withdraw</a> · <a href="/volunteer/">Propose an idea publicly</a></p>
-<dl>{{roles}}</dl>
+<details><summary>Read all role descriptions</summary><dl>{{roles}}</dl></details>
 <section id="apply">
 <h2>Apply privately</h2>
 <p>Choose one role per application. Tell us what you could do first. For advisory roles, describe your relevant experience and any conflicts. We may contact you by email to discuss fit. No GitHub account is required.</p>
 <form method="post" action="/api/apply">
-<p><label>Role<br><select name="position" required><option value="">Choose a role</option>{{options}}</select></label></p>
+<p><label>How would you like to contribute?<br><select name="position" required><option value="">Choose a role</option>{{options}}</select></label></p>
 <p><label>Applying as<br><select required name="role"><option value="">Choose one</option><option value="individual">An individual</option><option value="organization">An organization</option></select></label></p>
 <p><label>When could you start?<br><select required name="availability"><option value="">Choose one</option><option value="now">Within two weeks</option><option value="month">Within one month</option><option value="later">Later or flexible</option></select></label></p>
+<p><label>Country or broad region (optional)<br><input name="region" maxlength="70" autocomplete="off"></label><br>Share only a broad area for local coordination. No addresses or coordinates.</p>
 <p><label>Relevant experience and first contribution<br><textarea required name="offer" rows="5" cols="28" maxlength="600"></textarea></label><br>Up to 600 characters. Leave out identity documents, exact addresses, private records and confidential material.</p>
+<p><label><input type="checkbox" name="inviteFarm" value="yes"> Give me a shareable farm invitation link. I agree to private referral matching for this application.</label></p>
+<p id="farm-attribution" hidden><label><input type="checkbox" name="farmCredit" value="yes"> Credit the person who invited this farm. OpenNut may link our applications privately. The inviter cannot see my details.</label><input type="hidden" name="farmRef" disabled></p>
+<p>Both options are voluntary. No referral rewards. Use your own email and leave out other people’s information.</p>
 <p><label>Contact email<br><input required type="email" name="email" maxlength="254" autocomplete="email"></label></p>
 <p><label><input type="checkbox" required name="consent" value="yes-365"> I agree that Amal Jose Alex may store this application privately on Vercel for 365 days to review it and contact me about this role. Processing may occur outside my country.</label></p>
 <p>Save the withdrawal code on the confirmation screen. <a href="/privacy/#applications">Application privacy</a></p>

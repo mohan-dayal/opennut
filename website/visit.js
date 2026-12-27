@@ -218,6 +218,22 @@ const position=document.querySelector('select[name=position]')
 if(position){
   const role=new URLSearchParams(location.search).get('role')
   if([...position.options].some(o=>o.value===role))position.value=role
+  const invitation=/^#farm-([a-f0-9]{32})$/.exec(location.hash)
+  if(invitation){
+    const box=document.querySelector('#farm-attribution')
+    const credit=box.querySelector('[name=farmCredit]')
+    const ref=box.querySelector('[name=farmRef]')
+    function update(){
+      box.hidden=!['farm-partner','uae-farm'].includes(position.value)
+      if(box.hidden)credit.checked=false
+      ref.disabled=box.hidden||!credit.checked
+      ref.value=ref.disabled?'':invitation[1]
+    }
+    position.addEventListener('change',update)
+    credit.addEventListener('change',update)
+    update()
+    document.querySelector('#apply').scrollIntoView()
+  }
 }
 const shareUrl='https://opennut.org/#shared'
 for(const id of ['#copy','#quick-copy']){

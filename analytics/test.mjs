@@ -212,3 +212,34 @@ assert.deepEqual(publish(engagement).groups.action,{})
 record(engagement,{action:'Play film'})
 assert.equal(publish(engagement).groups.action['Play film'],5)
 assert(!JSON.stringify(await sampleActivity()).includes('Play film'))
+
+// Farm introductions require two opt-ins. Never use a real application store in CI.
+{
+  const files=new Map()
+  const db={
+    list:async()=>({blobs:[...files.keys()].map(pathname=>({pathname}))}),
+    get:async key=>({stream:files.get(key)}),
+    put:async(key,value,opts)=>{assert.equal(opts.access,'private');assert.equal(opts.ttlDays,365);files.set(key,value)},
+    del:async key=>files.delete(key)
+  }
+  const apply=values=>register({...application,consent:'yes-365',position:'farm-partner',...values},db,true)
+  assert(classify('/farms/','Internal',headers))
+  const inviter=await apply({position:'farm-intro',inviteFarm:'yes'})
+  assert.match(inviter[3],/^[a-f0-9]{32}$/)
+  assert(!inviter[2].includes(inviter[3]))
+  const farm={email:'farm@example.org',region:'Broad region',farmRef:inviter[3]}
+  const latest=()=>JSON.parse([...files.values()].at(-1))
+  assert.equal((await apply(farm))[0],201)
+  assert.equal(latest().referredBy,null)
+  assert.equal((await apply({...farm,farmCredit:'yes'}))[0],201)
+  assert.equal(latest().referredBy,inviter[3])
+  assert.equal(latest().region,farm.region)
+  await apply({...farm,farmCredit:'yes',email:application.email})
+  assert.equal(latest().referredBy,null)
+  assert.equal((await apply({...farm,region:'a'.repeat(71)}))[0],400)
+  assert.equal((await apply({...farm,farmCredit:'yes',position:'farm-device'}))[0],400)
+  await register({action:'withdraw',code:inviter[2]},db,true)
+  assert.equal((await apply({...farm,farmCredit:'yes'}))[0],201)
+  assert.equal(latest().referredBy,null)
+  for (const position of ['farm-device','farm-record','farm-grow'])assert.equal((await apply({position}))[0],201)
+}

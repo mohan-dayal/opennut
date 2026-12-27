@@ -25,6 +25,7 @@ const pages = {
   uae: ['UAE setup','UAE setup partners for OpenNut'],
   share: ['Share','Share OpenNut'],
   community: ['Community','OpenNut community ideas and collaboration'],
+  farms: ['Farm partnerships','Farm partnerships and global field volunteers'],
   roles: ['Open roles', 'Open volunteer and partner roles'],
   pilot: ['Pilot 01', 'Baby bok choy pilot in Chiang Mai'],
   industries: ['Applications', 'Four possible uses for open farm records'],
@@ -72,7 +73,7 @@ ${audience()}
 <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary>
 <nav class="flyout" aria-label="Explore OpenNut">
 <div class="small-nav">${['community','pilot','dashboard','data'].map(k => link(k,key)).join(' ')}</div>
-${['volunteer','roles','uae','industries','expenses','investors'].map(k => link(k,key)).join(' ')}
+${['farms','volunteer','roles','uae','industries','expenses','investors'].map(k => link(k,key)).join(' ')}
 <a href="${repo}">GitHub</a>
 </nav></details>
 </div></header>
