@@ -90,7 +90,7 @@ ${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</
 }
 writeFileSync('dist/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   paths.map(k => '<url><loc>' + origin + path(k) + '</loc></url>').join('\n') + '\n</urlset>\n')
-writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
+writeFileSync('dist/robots.txt', preview ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
 
 catalog(origin,paths.map(path),repo,ideas)
 

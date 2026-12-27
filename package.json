@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.8",
     "pg": "^8.23.1"
   },
   "devDependencies": {
