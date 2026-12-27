@@ -4,7 +4,7 @@ The archive starts with the public repository on 27 December 2026 UTC. The first
 
 ## Collection
 
-The deferred script in website/visit.js sends a known path and a broad source category to the same origin. Add new paths to counters.mjs. A page view is an accepted page load. An estimated visit is a load with no known internal referrer. Reloads, blocked scripts, privacy settings, automation, missing referrers, network failures, country estimates, device classification and service quotas can all change the counts. They are unsuitable for identifying people.
+Only after explicit opt-in for the tab, the deferred script in website/visit.js sends a known path and a broad source category to the same origin. Add new paths to counters.mjs. A page view is an accepted page load. An estimated visit is a load with no known internal referrer. Reloads, blocked scripts, privacy settings, automation, missing referrers, network failures, country estimates, device classification and service quotas can all change the counts. They are unsuitable for identifying people.
 
 The production count function uses a private Vercel Blob store. Each UTC date has one JSON file with separate histograms and totals. Conditional writes prevent concurrent updates from silently replacing each other. Each category is released only on days with at least five observations. This is a reporting threshold, not a guarantee of anonymity. The report API requires REPORT_KEY and rejects current and future days. Keep the store token in production only and the report key in production and GitHub Actions secrets only.
 

@@ -67,7 +67,7 @@ export function dashboard(history=load('history'),ledger=load('ledger')) {
 <dl class="metrics"><div><dt>Estimated visits</dt><dd>${total('visits')}</dd></div><div><dt>Page views</dt><dd>${total('views')}</dd></div></dl>
 ${graph('Estimated visits per day',points(web,'visits'))}
 ${graph('Page views per day',points(web,'views'))}
-<p>We count a visit when a page loads with an external or missing referrer. This estimates arrivals, not unique people. Repeat visits and some automated traffic can raise counts. Blockers and privacy preferences can lower them.</p>
+<p>Only opted-in page loads contribute to these figures. We count a visit when a page loads with an external or missing referrer. This estimates arrivals, not unique people. Repeat visits and some automated traffic can raise counts. Blockers and privacy preferences can lower them.</p>
 <h3>Where interest comes from</h3>
 <p>Each group needs at least five observations in a UTC day to appear. These totals include only qualifying days and may be lower than the overall figures. Countries are approximate. <a href="/privacy/">How we count</a></p>
 ${breakdown(days)}</section>

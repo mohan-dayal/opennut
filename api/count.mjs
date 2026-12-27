@@ -6,7 +6,7 @@ export default async function handler(req,res) {
   if (req.method !== 'POST' || process.env.VERCEL_ENV !== 'production' ||
       !/^(www\.)?opennut\.(org|ai)$|^opennut\.vercel\.app$/.test(h.host) ||
       h.origin !== 'https://'+h.host || h['sec-fetch-site'] !== 'same-origin' ||
-      h.dnt === '1' || h['sec-gpc'] === '1' || Number(h['content-length'])>120) return res.status(403).end()
+      h['x-opennut-consent'] !== 'aggregate-v1' || h.dnt === '1' || h['sec-gpc'] === '1' || Number(h['content-length'])>120) return res.status(403).end()
   let event
   try {
     const [path,source] = JSON.parse(req.body)

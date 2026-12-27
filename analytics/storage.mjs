@@ -1,6 +1,6 @@
 import {get,put,BlobPreconditionFailedError} from '@vercel/blob'
 import {increment} from './counters.mjs'
-const file = date => 'counts/' + date + '.json'
+const file = date => 'consented-v1/' + date + '.json'
 export async function read(date) {
   const result = await get(file(date), {access:'private',useCache:false})
   if (!result) return {day:{views:0, visits:0, groups:{}}}

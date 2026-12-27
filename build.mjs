@@ -49,6 +49,7 @@ ${body}</main>
 <nav aria-label="More">${link('coin',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
+<p hidden>Share aggregate counts for this tab’s pages, country, device, browser and referral category in the <a href="/dashboard/">public dashboard</a>? <a href="/privacy/">Details</a> <button type="button" id="consent">Allow aggregate counts</button></p>
 </footer>
 </body>
 </html>
