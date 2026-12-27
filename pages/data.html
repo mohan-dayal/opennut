@@ -1,0 +1,25 @@
+<h1>Open data library</h1>
+<p>OpenNut aims to preserve how people grow food, from the first work on a plot to the edible harvest. The records should let a grower, researcher or AI system trace what happened, under which conditions and with what result.</p>
+<p><a href="/data/archive.json" download>Download the public data archive (JSON)</a> · <a href="/data/catalog.json">Machine-readable catalog</a> · <a href="{{repo}}/archive/refs/heads/main.zip">Source and illustrations (ZIP)</a></p>
+<section id="study">
+<h2>Chiang Mai study</h2>
+<p><strong>Proposal · {{count}} public field observations</strong></p>
+<p>The <a href="/data/study.json">study plan</a> describes the research question, planned evidence and unresolved decisions. We have no validated farming protocol or instructions for autonomous equipment.</p>
+<ol>
+<li>Read the study status before using any records. An empty list means no observations have been released.</li>
+<li>Validate each <a href="/data/observations.json">observation</a> against the <a href="/data/observation.schema.json">JSON Schema</a>. Group by study and plot, then order by sequence. Follow previous record IDs to trace a harvest back to earlier tasks.</li>
+<li>Check conditions, tools, inputs, measurement units, uncertainty, evidence and license. A missing measurement is unknown. A zero must be measured or explicitly estimated.</li>
+<li>Keep observations separate from instructions. A task observed on one plot needs local validation and human review before it can guide equipment elsewhere.</li>
+</ol>
+<p>For example, a record of harvested weight alone cannot establish how much food a family ate. That requires evidence of the edible portion and household use, plus a documented source for nutrient estimates.</p>
+</section>
+<section id="reports">
+<h2>Project records</h2>
+<p>Use the <a href="/dashboard/">dashboard</a> for charts or download the <a href="/data/daily.csv">daily table</a>, <a href="/data/history.json">visitor and GitHub history</a> and <a href="/data/ledger.json">financial ledger</a>. The <a href="/data/dictionary.json">data dictionary</a> explains units, dates and omissions.</p>
+<p>Each update is versioned on <a href="{{repo}}/commits/main/website/data/">GitHub</a>. The <a href="{{repo}}/blob/main/LICENSE">MIT license</a> covers the public repository. Check each future field record for its release terms.</p>
+</section>
+<section id="review">
+<h2>Before publication</h2>
+<p>Propose methods through <a href="{{repo}}/blob/main/CONTRIBUTING.md">a GitHub pull request</a>. Keep raw recordings, family details, consent documents and exact locations out of public submissions. If a record involves people, we need their explicit consent for public reuse and a privacy review before release. Anyone can copy the archive.</p>
+<a href="/privacy/">Privacy and consent</a>
+</section>

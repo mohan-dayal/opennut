@@ -10,7 +10,7 @@ The production count function uses a private Vercel Blob store. Each UTC date ha
 
 ## Daily archive
 
-The Daily public dashboard workflow starts around 02:23 UTC or manually from Actions on main. It backfills missing completed days from the report API, takes a current public GitHub snapshot and commits website/data/history.json. GitHub Actions can delay or suspend scheduled runs. Check the last workflow result and restart from Actions after inactivity. A missing counter file means no recorded views, which can also indicate an outage. GitHub snapshot gaps stay blank. A rerun replaces the current GitHub snapshot, never a completed website day.
+The Daily public dashboard workflow starts around 02:23 UTC or manually from Actions on main. It backfills missing completed days from the report API, takes a current public GitHub snapshot and commits website/data/history.json and website/data/contributors.json. GitHub Actions can delay or suspend scheduled runs. Check the last workflow result and restart from Actions after inactivity. A missing counter file means no recorded views, which can also indicate an outage. GitHub snapshot gaps stay blank. A rerun replaces the current GitHub snapshot, never a completed website day.
 
 The build writes the dashboard and daily.csv from versioned JSON. Use git clone --mirror for an offline copy of published history. No host credentials are needed to rebuild the public site. Preserve the Git history as well as the JSON files.
 
@@ -18,4 +18,8 @@ The build writes the dashboard and daily.csv from versioned JSON. Use git clone 
 
 Amounts in website/data/ledger.json are integer hundredths of AED or USD. Types are expense, income and pledge. A null date means unknown. Use a reviewed pull request for transactions, reconcile against a receipt and update the linked expense or funding page. Replace a fulfilled pledge with the confirmed receipt and preserve the prior state in Git. Never commit bank details or original invoices. No automated access to financial accounts is used.
 
-Run node build.mjs, node check.mjs and node analytics/test.mjs. Install the locked npm dependencies with npm ci only for the server functions. The public site builds without them.
+Run node build.mjs, node check.mjs and node analytics/test.mjs. Install the locked npm dependencies with npm ci for the server functions and JSON Schema validation. The public site builds without them.
+
+## Data releases
+
+Run npm ci and node analytics/validate.mjs before field releases. Use public aliases, never personal identifiers. Verify consent, provenance, privacy and reuse rights outside GitHub first. The validator checks shape and links only. Never put private or unreviewed material into Git or a pull request.

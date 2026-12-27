@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
+import { catalog } from './analytics/catalog.mjs'
 import { dashboard } from './analytics/dashboard.mjs'
 
 const repo = 'https://github.com/opennut-ai/opennut'
@@ -7,11 +8,11 @@ const origin = process.env.SITE_URL || 'https://opennut.org'
 const pages = {
   '': ['Research', 'Open-source nutrition data for the universe'],
   industries: ['Applications', 'Four possible uses for open farm records'],
-  team: ['Team', 'OpenNut founder, advisors and proposed governance'],
   volunteer: ['Volunteer', 'Volunteer with the Chiang Mai research project'],
   investors: ['Funding', 'Funding commitments and proposals for OpenNut'],
   expenses: ['Expenses', 'OpenNut project expenses'],
   dashboard: ['Dashboard', 'OpenNut public dashboard'],
+  data: ['Open data', 'OpenNut public records and field observation schema'],
   coin: ['Coin proposal', 'Status of the proposed OpenNut coin'],
   privacy: ['Privacy', 'Privacy and participation in OpenNut research']
 }
@@ -22,7 +23,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo)
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>
@@ -33,6 +34,7 @@ for (const key of paths) {
 <title>${pages[key][1]} | OpenNut</title>
 <meta name="description" content="${pages[key][1]}. ${body.match(/<p>(.*?)<\/p>/s)[1].replace(/<[^>]+>/g, '')}">
 <link rel="canonical" href="${origin + path(key)}">
+<link rel="describedby" type="application/json" href="/data/catalog.json">
 <link rel="icon" href="/assets/nut.svg">
 <link rel="stylesheet" href="/style.css">
 <script defer src="/visit.js"></script>
@@ -40,7 +42,7 @@ for (const key of paths) {
 <body>
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
-<nav aria-label="Main">${paths.slice(0,7).map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
+<nav aria-label="Main">${['','industries','volunteer','investors','expenses','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
 </header>
 <main>
 ${body}</main>
@@ -58,3 +60,5 @@ ${body}</main>
 writeFileSync('dist/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   paths.map(k => '<url><loc>' + origin + path(k) + '</loc></url>').join('\n') + '\n</urlset>\n')
 writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
+
+catalog(origin,paths.map(path),repo)

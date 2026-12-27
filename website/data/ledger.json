@@ -5,5 +5,5 @@
   {"date":"2026-12-26","type":"expense","currency":"AED","minor":3300,"item":"opennut.org protection, 1 year"},
   {"date":"2026-12-26","type":"expense","currency":"AED","minor":73,"item":"ICANN fee"},
   {"date":"2026-12-26","type":"expense","currency":"AED","minor":4541,"item":"VAT"},
-  {"date":null,"type":"pledge","currency":"USD","minor":1000000,"item":"Amal Jose Alex, receipt unconfirmed"}
+  {"date":null,"type":"pledge","currency":"USD","minor":1000000,"item":"Support pledge, receipt unconfirmed"}
 ]

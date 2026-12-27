@@ -2,13 +2,13 @@
 
 Can a regenerative farm on barren land in Chiang Mai meet the basic nutritional needs of a family of three? OpenNut proposes documenting the work through first-person video, audio and geospatial observations.
 
-This is an inception-stage research project. No research dataset is available. The illustrations are AI-generated concepts.
+This is an inception-stage research project. No field observations have been released. Project metrics, financial records and the proposed study format are public. The illustrations are AI-generated concepts.
 
-[Project board](https://github.com/orgs/opennut-ai/projects/1) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
+[Volunteer by pull request](https://opennut.org/volunteer/) · [Open data](https://opennut.org/data/) · [Dashboard](https://opennut.org/dashboard/) · [Project board](https://github.com/orgs/opennut-ai/projects/1) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
 ## Run locally
 
-Use Node.js 20 or newer and Python 3. No packages are required for the static build. See [analytics](analytics/README.md) for the counter and daily archive.
+Use Node.js 20 or newer and Python 3. No packages are required for the static preview. For release checks run `npm ci` and `node analytics/validate.mjs`. See [analytics](analytics/README.md) for the counter and daily archive.
 
 ```sh
 node build.mjs

@@ -1,9 +1,21 @@
-# Proposal title
+# Give your idea a short title
 
-## Research need
+## Question
 
-## Suggested contribution
+What problem would this solve, and for whom?
 
-## Limits and privacy considerations
+## Proposed contribution
 
-## First step for discussion
+What could volunteers try? What resources would it take?
+
+## Evidence
+
+How could we check the result? Where might this idea fail?
+
+## Privacy and limits
+
+What needs consent or review? Include no personal information or raw field data.
+
+## First step
+
+What is the smallest useful step someone can review?

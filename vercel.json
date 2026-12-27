@@ -1,8 +1,17 @@
 {
-  "buildCommand": "node build.mjs && node check.mjs",
+  "buildCommand": "node analytics/validate.mjs && node build.mjs && node check.mjs",
   "outputDirectory": "dist",
   "framework": null,
   "redirects": [
-    { "source": "/lander", "destination": "/", "permanent": false }
+    {
+      "source": "/lander",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/team/:path*",
+      "destination": "/volunteer/",
+      "permanent": false
+    }
   ]
 }

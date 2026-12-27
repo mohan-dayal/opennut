@@ -48,6 +48,18 @@ function money(ledger,type) {
   }
   return [...amounts].map(([currency,n])=>currency+' '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2})).join(', ') || 'No confirmed entries'
 }
+function credits(){
+  const {people,head}=load('contributors')
+  const rows=people.map(({login,commits})=>{
+    if(!/^[A-Za-z0-9-]{1,39}$/.test(login) || !Number.isSafeInteger(commits)) throw Error('Invalid public credit')
+    return '<tr><th scope="row"><a href="https://github.com/opennut-ai/opennut/commits/main/?author='+login+'">@'+login+'</a></th><td>'+commits+'</td></tr>'
+  })
+  return `<h3 id="contributors">Volunteer contributions</h3>
+<p>${people.length===1?'One GitHub account has contributed':people.length+' GitHub accounts have contributed'} to the project so far, excluding bots.</p>
+<table><caption>Public GitHub accounts by authored commits</caption><thead><tr><th scope="col">Volunteer</th><th scope="col">Commits</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+<p>We count commits on <a href="https://github.com/opennut-ai/opennut/commits/${escape(head)}/">main at the last snapshot</a> with a linked human GitHub account. Reviews, discussion, offline work and some co-authored changes are outside this count.</p>
+<a href="/volunteer/">Volunteer by submitting a proposal →</a>`
+}
 export function dashboard(history=load('history'),ledger=load('ledger')) {
   const {github,web,start}=history
   const dates=[...new Set([...Object.keys(web),...Object.keys(github)])].sort()
@@ -57,8 +69,8 @@ export function dashboard(history=load('history'),ledger=load('ledger')) {
   const end=Object.keys(web).sort().at(-1)
   const points=(series,key)=>dates.filter(d=>series[d]).map(d=>[d,series[d][key]])
   const total=key=>days.length?sum(days.map(d=>d[key])):'Pending'
-  const rows=dates.map(d=>[d,web[d]?.visits,web[d]?.views,github[d]?.stars,github[d]?.forks,github[d]?.watchers,github[d]?.openIssues,github[d]?.openPulls])
-  writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests',...rows.map(r=>r.join(','))].join('\n')+'\n')
+  const rows=dates.map(d=>[d,web[d]?.visits,web[d]?.views,github[d]?.stars,github[d]?.forks,github[d]?.watchers,github[d]?.openIssues,github[d]?.openPulls,github[d]?.contributors,github[d]?.commits])
+  writeFileSync('dist/data/daily.csv', ['date_utc,estimated_visits,page_views,stars,forks,watchers,open_issues,open_pull_requests,contributors,authored_commits',...rows.map(r=>r.join(','))].join('\n')+'\n')
   return `<h1>Public dashboard</h1>
 <p>OpenNut’s public research record began on <time datetime="${start}">${dateLabel(start)}</time>, when we opened the GitHub repository. We archive new counts daily.</p>
 <nav aria-label="Dashboard"><a href="#reach">Website</a> <a href="#community">GitHub</a> <a href="#money">Finances</a> <a href="#archive">Open data</a></nav>
@@ -74,14 +86,15 @@ ${breakdown(days)}</section>
 <section id="community"><h2>GitHub activity</h2>
 <p><a href="https://github.com/opennut-ai/opennut">opennut-ai/opennut</a> · ${dateLabel(last)}</p>
 <dl class="metrics">${[['Stars',g.stars],['Forks',g.forks],['Watchers',g.watchers],['Open issues',g.openIssues],['Open pull requests',g.openPulls]].map(([k,n])=>'<div><dt>'+k+'</dt><dd>'+n+'</dd></div>').join('')}</dl>
-${graph('GitHub stars',points(github,'stars'))}</section>
+${graph('GitHub stars',points(github,'stars'))}
+${credits()}</section>
 <section id="money"><h2>Financial record</h2>
 <p>All recorded amounts to date. We enter verified transactions manually and keep currencies separate.</p>
 <dl><dt>Expenses</dt><dd>${money(ledger,'expense')} · <a href="/expenses/">Expense details</a></dd>
 <dt>Income received</dt><dd>${money(ledger,'income')}</dd>
 <dt>Pledged support</dt><dd>${money(ledger,'pledge')} · <a href="/investors/">Receipt unconfirmed</a></dd></dl></section>
 <section id="archive"><h2>Open data</h2>
-<p><a href="/data/daily.csv" download>Daily CSV</a> · <a href="/data/history.json">Full history (JSON)</a> · <a href="/data/ledger.json">Ledger (JSON)</a> · <a href="https://github.com/opennut-ai/opennut/tree/main/analytics">Methods and code</a></p>
+<p><a href="/data/">Open data library</a> · <a href="/data/daily.csv" download>Daily CSV</a> · <a href="/data/history.json">Full history (JSON)</a> · <a href="/data/ledger.json">Ledger (JSON)</a> · <a href="https://github.com/opennut-ai/opennut/tree/main/analytics">Methods and code</a></p>
 <p>Blank entries mean no observation. GitHub counts are snapshots. Website counts cover completed UTC days.</p>
 <table><caption>Latest 30 observations</caption><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Visits</th><th scope="col">Views</th><th scope="col">Stars</th></tr></thead>
 <tbody>${rows.slice(-30).reverse().map(([d,v,p,s])=>'<tr><th scope="row">'+d+'</th><td>'+(v??'—')+'</td><td>'+(p??'—')+'</td><td>'+(s??'—')+'</td></tr>').join('')}</tbody></table></section>`
