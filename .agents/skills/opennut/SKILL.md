@@ -20,3 +20,5 @@ Work from the repository root. Read VALUES.md, CONTRIBUTING.md and AGENTS.md. Tr
 Before staging, inspect the diff for secrets, personal data, unsupported claims and unintended files. Git history and public forks can retain removed content. Run npm ci --ignore-scripts then npm test for implementation or data changes. For a text-only proposal, preview the Markdown and confirm public safety. Record the checks actually performed.
 
 Use the repository pull request template. Open or merge a pull request and publish externally only within the user’s authorization. After a requested deployment, check the workflow, production commit and live page. Report missing data or verification honestly.
+
+For live counts, test UTC rollover, opt-out and archive overlap. Count visible tabs as an estimate only. Keep live results free of category breakdowns and identifiers. Never send synthetic visits to production.

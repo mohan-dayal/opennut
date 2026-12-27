@@ -1,0 +1,33 @@
+// A tab can send one presence signal per UTC minute. Never attach it to a page.
+export function record(day, event) {
+  if (event.minute !== undefined) {
+    const active = day.active ??= {}
+    active[event.minute] = (active[event.minute] || 0) + 1
+    for (const minute of Object.keys(active)) if (+minute < event.minute - 1) delete active[minute]
+    if (!event.page) return day
+  }
+  if (event.first) day.sessions = (day.sessions || 0) + 1
+  return increment(day, event.page)
+}
+import {increment} from './counters.mjs'
+
+const date = ms => new Date(ms).toISOString().slice(0,10)
+export async function live(history, read, now) {
+  const today = date(now)
+  const minute = Math.floor(now / 60000) - 1
+  const previous = date(minute * 60000)
+  const days = {...history.web}
+  // Bridge midnight until GitHub has archived the previous day.
+  for (let i=0; i<30; i++) {
+    const key = date(now - i*86400000)
+    if (key < history.start) break
+    if (!days[key] || previous === key) days[key] = (await read(key)).day
+  }
+  const totals = {views:0, visits:0, sessions:0}
+  for (const day of Object.values(days)) {
+    for (const key of Object.keys(totals)) totals[key] += day[key] ?? 0
+  }
+  const {views, visits} = days[today]
+  return {asOf:new Date(now).toISOString(), activeTabs:days[previous]?.active?.[minute] ?? 0,
+    today:{views,visits}, totals}
+}

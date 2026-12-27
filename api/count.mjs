@@ -6,12 +6,18 @@ export default async function handler(req,res) {
   if (req.method !== 'POST' || process.env.VERCEL_ENV !== 'production' ||
       !/^(www\.)?opennut\.(org|ai)$|^opennut\.vercel\.app$/.test(h.host) ||
       h.origin !== 'https://'+h.host || h['sec-fetch-site'] !== 'same-origin' ||
-      h['x-opennut-consent'] !== 'aggregate-v1' || h.dnt === '1' || h['sec-gpc'] === '1' || Number(h['content-length'])>120) return res.status(403).end()
+      h['x-opennut-consent'] !== 'aggregate-v2' || h.dnt === '1' || h['sec-gpc'] === '1' || Number(h['content-length'])>120) return res.status(403).end()
+  const now = Date.now()
   let event
   try {
-    const [path,source] = JSON.parse(req.body)
-    event = classify(path,source,h)
+    const [path,source,first,visible] = JSON.parse(req.body)
+    if (path === 'visible' && classify('/','Internal',h)) {
+      event = {minute:Math.floor(now/60000)}
+    } else {
+      const page = classify(path,first===true && source==='Internal' ? 'Direct or unknown' : source,h)
+      if (page) event = {page, first:first===true, minute:visible===true ? Math.floor(now/60000) : undefined}
+    }
   } catch { return res.status(400).end() }
-  if (event) await save(new Date().toISOString().slice(0,10),event)
+  if (event) await save(new Date(now).toISOString().slice(0,10),event)
   res.status(204).end()
 }

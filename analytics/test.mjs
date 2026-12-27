@@ -49,20 +49,40 @@ const {runInNewContext}=await import('node:vm')
 const events=[],store=new Map(),handlers={}
 const button={closest:()=>({}),addEventListener:(name,fn)=>{handlers[name]=fn}}
 const context={
-  document:{referrer:'https://github.com/example?private=1',querySelector:()=>button,addEventListener(){}},
+  document:{visibilityState:'visible',referrer:'https://github.com/example?private=1',querySelector:s=>s==="#consent"?button:null,addEventListener(){}},
   window:{addEventListener(){}},location:{pathname:'/data/',hostname:'opennut.org'},
-  navigator:{},URL,fetch:async(url,options)=>events.push([url,options]),
+  navigator:{},setInterval(fn){handlers.pulse=fn},URL,fetch:async(url,options)=>events.push([url,options]),
   sessionStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}
 }
 runInNewContext(readFileSync('website/visit.js','utf8'),context)
 assert.equal(events.length,0)
 handlers.click()
+handlers.pulse()
 assert.equal(events.length,1)
-assert.equal(events[0][1].body,'["/data/","GitHub"]')
+assert.equal(events[0][1].body,'["/data/","GitHub",true,true]')
 handlers.click()
 assert.equal(store.size,0)
+handlers.pulse()
+assert.equal(events.length,1)
 const fundingPage=readFileSync('dist/investors/index.html','utf8')
 assert(fundingPage.includes('AED 36,725.00') && fundingPage.includes('2.6%'))
 assert(fundingPage.includes('Outside investment is closed') && !fundingPage.includes('seeking a sponsor'))
 const expensesPage=readFileSync('dist/expenses/index.html','utf8')
 assert(expensesPage.includes('AED 808.42') && expensesPage.includes('AED 99.00'))
+
+const {record,live}=await import('./live.mjs')
+const midnight=Date.parse('2026-12-29T00:00:10Z')
+const yesterday={views:0,visits:0,groups:{}}
+record(yesterday,{page:classify('/','GitHub',headers),first:true})
+record(yesterday,{minute:Math.floor(midnight/60000)-1})
+assert(!('active' in publish(yesterday)))
+const history={start:'2026-12-27',web:{'2026-12-27':safe},partial:{views:99,visits:99}}
+const mockRead=async date=>({day:date==='2026-12-28'?yesterday:{views:0,visits:0}})
+const result=await live(history,mockRead,midnight)
+assert.deepEqual(result.today,{visits:0,views:0})
+assert.deepEqual(result.totals,{visits:6,views:7,sessions:1})
+assert.equal(result.activeTabs,1)
+history.web['2026-12-28']=publish(yesterday)
+const later=await live(history,mockRead,midnight+60000)
+assert.equal(later.activeTabs,0)
+assert.deepEqual(later.totals,result.totals)

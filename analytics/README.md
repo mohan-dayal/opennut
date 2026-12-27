@@ -4,7 +4,7 @@ The archive starts with the public repository on 27 December 2026 UTC. The first
 
 ## Collection
 
-Only after explicit opt-in for the tab, the deferred script in website/visit.js sends a known path and a broad source category to the same origin. Add new paths to counters.mjs. A page view is an accepted page load. An estimated visit is a load with no known internal referrer. Reloads, blocked scripts, privacy settings, automation, missing referrers, network failures, country estimates, device classification and service quotas can all change the counts. They are unsuitable for identifying people.
+Only after explicit opt-in for the tab, the deferred script in website/visit.js sends a known path and a broad source category to the same origin. Add new paths to counters.mjs. A page view is an accepted page load. An estimated visit is a first opt-in or a load with no known internal referrer. Reloads, blocked scripts, privacy settings, automation, missing referrers, network failures, country estimates, device classification and service quotas can all change the counts. They are unsuitable for identifying people.
 
 The production count function uses a private Vercel Blob store. Staging counters expire after 30 days. The public GitHub archive is permanent. Each UTC date has one JSON file with separate histograms and totals. Conditional writes prevent concurrent updates from silently replacing each other. Each category is released only on days with at least five observations. This is a reporting threshold, not a guarantee of anonymity. The report API requires REPORT_KEY and rejects future days. For the current day it returns only a timestamp and two totals. Each run replaces history.partial. Never append partial counts to history.web or daily.csv. The dashboard adds them once to the headline totals. Keep the store token in production only and the report key in production and GitHub Actions secrets only.
 
@@ -23,3 +23,9 @@ Run node build.mjs, node check.mjs and node analytics/test.mjs. Install the lock
 ## Data releases
 
 Run npm ci and node analytics/validate.mjs before field releases. Use public aliases, never personal identifiers. Verify consent, provenance, privacy and reuse rights outside GitHub first. The validator checks shape and links only. Never put private or unreviewed material into Git or a pull request.
+
+## Live counts
+
+GET /api/live returns asOf (UTC), activeTabs for the previous full minute, today (visits and views), and totals (visits, views and sessions). Sessions count opt-in starts. The website requests public numbers every 30 seconds while visible. Responses may be edge cached for 15 seconds. Reads do not count as views. Keep consent versioned and off by default. After consent, a visible tab checks every 15 seconds and sends at most one presence signal per minute while continuously opted in. Tab duplication, clock differences, re-enrollment, network failures and automated requests can affect estimates. These are unaudited signals, never unique people or evidence of investment demand.
+
+Only aggregate minute counts enter private storage. Never include minute buckets in historical reports or publish live breakdowns. Combine completed GitHub days with unarchived counters within the storage window. Never add history.partial to live totals. Check the daily workflow for gaps before counters expire.
