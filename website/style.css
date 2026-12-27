@@ -38,42 +38,27 @@ table + table { margin-top: 1.5rem }
 .bars svg { display: block; margin: .35rem 0 1rem; clear: both }
 form select, form textarea, form input { max-width: 100%; box-sizing: border-box }
 /* Launch film and native, keyboard-accessible activity disclosure. */
-header { padding: 1.2rem 0; border-bottom: 1px solid }
 main:has(.launch) { margin-top: 2.6rem }
 .launch figure { min-width: 0 }
 .launch :is(video,iframe,.film) { display: block; width: 100%; aspect-ratio: 16/9; height: auto; border: 0; background: #111 }
 .launch figcaption { text-align: left; margin-top: .65rem }
 .launch h1 { font-size: clamp(2.6rem,4.8vw,4rem) }
 .launch p { margin: .85rem 0 }
-.film, #audience { position: relative }
+.film { position: relative }
 .film span { position: absolute; bottom: 1rem; left: 1rem; background: #111; color: white; padding: .65rem 1rem; font: 1rem Arial,sans-serif }
-.reach { display:flex; gap:1rem; align-items:center; font: .9rem Arial,sans-serif; flex-wrap:wrap }
 summary,button { cursor:pointer }
-#audience summary { list-style:none; border:1px solid #bbb; padding:.55rem .8rem; border-radius:2rem }
-#audience summary::-webkit-details-marker { display:none }
 .signal { display:inline-block; width:.6rem; height:.6rem; border-radius:50%; background:#999; margin-right:.25rem }
 [data-online] .signal { background:#13773b; box-shadow:0 0 0 3px #e5f6e9 }
-.audience-body { position:absolute; z-index:5; background:white; border:1px solid; padding:1rem; width:min(19rem,80vw); box-sizing:border-box; line-height:1.45; max-height:70vh; overflow:auto }
 #choice { margin:0 }
-#choice button, #copy { color:inherit; background:white; font:inherit; border:1px solid; padding:.45rem .7rem; margin:.2rem }
-.consent-banner { position:fixed; bottom:.75rem; left:50%; transform:translateX(-50%); z-index:4; width:min(90%,62rem); background:white; padding:.85rem 1rem; box-sizing:border-box; border:1px solid; box-shadow:0 3px 20px #0001; max-height:35vh; overflow:auto }
+#choice button, #copy, #copy-data { color:inherit; background:white; font:inherit; border:1px solid #c6cac6; border-radius:2rem; padding:.5rem .95rem; margin:.2rem }
+#choice #consent { background:#171a18; color:white; border-color:#171a18 }
+.consent-banner { border-radius:1rem; position:fixed; bottom:.75rem; left:50%; transform:translateX(-50%); z-index:4; width:min(90%,62rem); background:white; padding:.85rem 1rem; box-sizing:border-box; border:1px solid #dedfdd; box-shadow:0 3px 20px #0001; max-height:35vh; overflow:auto }
 body:has(.consent-banner:not([hidden])) { padding-bottom:14rem }
 blockquote { margin:1rem 0; font-size:1.5rem }
-@media(min-width:850px){.launch { grid-template-columns:58% 38%; gap:4% } .audience-body { right:-5rem } }
-@media(max-width:849px){.launch figure { margin-bottom:1.4rem } .reach { gap:.65rem } header { position:relative } #audience { position:static } .audience-body { left:0; width:100% } }
 body > aside { font: .85rem/1.4 Arial,sans-serif; padding-top:.6rem }
-@media(max-width:1199px){
- header { position:relative }
- #audience { position:static }
- .audience-body { left:0; right:auto }
-}
 @media(max-width:700px){
- header { gap:.7rem; padding:.8rem 0 }
- header nav { gap:.4rem 1rem; font-size:.85rem }
  .brand { font-size:1.45rem }
  .brand img { width:32px; height:auto }
- .reach { font-size:.8rem; gap:.6rem }
- #audience summary { padding:.45rem .55rem }
  main:has(.launch) { margin-top:1.4rem }
  .launch h1 { font-size:2.5rem }
 }
@@ -91,10 +76,8 @@ body > aside { font: .85rem/1.4 Arial,sans-serif; padding-top:.6rem }
 #ranking { margin-top:1rem }
 @media(prefers-reduced-motion:no-preference) { [data-online] .signal { animation:pulse 2.5s ease-in-out infinite } }
 @keyframes pulse { 50% { box-shadow:0 0 0 6px #13773b20 } }
-#presence { border:1px solid #13773b; background:white; color:#105c30; border-radius:2rem; padding:.5rem .7rem; font:inherit }
 #presence-note { font-size:.82rem }
 #presence-note:empty { display:none }
-@media(min-width:1200px){ .reach { gap:.55rem } }
 .home-stats { display:block; text-decoration:none; margin-bottom:2rem; font:.85rem/1.4 Arial,sans-serif; color:#444 }
 .home-stats b { float:right; color:#125e36 }
 .home-stats:hover b { text-decoration:underline }
@@ -139,17 +122,65 @@ main:has(.home-stats),main:has(#progress) { margin-top:1.35rem }
 }
 @keyframes reveal { from { opacity:0; transform:translateY(.4rem) } }
 
-body:has(.bench) .reach > span:has([data-count]) { display:none }
 #columns .action-row { margin:1rem 0; color:#111 }
 #columns .action-row i { height:.85rem; margin-top:.3rem; border-radius:0 1rem 1rem 0 }
 main:has(#progress) { margin-inline:auto; max-width:80ch }
-@media(min-width:1200px){
- header { display:grid; grid-template-columns:auto 1fr auto; gap:.8rem }
- header nav { justify-content:center; gap:1rem }
- .audience-body { right:-10rem }
-}
 @media(max-width:650px){
  .home-stats b { display:inline; margin-left:.35rem }
  .home-stats { margin-bottom:.9rem }
  #choice { font-size:.86rem }
 }
+@media(min-width:850px){.launch { grid-template-columns:58% 38%; gap:4% }}
+@media(max-width:849px){.launch figure { margin-bottom:1.4rem }}
+
+/* One header row. All panels are anchored inside its right edge. */
+header { position:relative; flex-wrap:nowrap; gap:1rem; padding:1rem 0; border-color:#d8d8d8 }
+header .brand, header > nav, .reach { flex-wrap:nowrap; white-space:nowrap }
+header > nav { gap:clamp(1rem,3vw,2.5rem) }
+.reach,.reach summary,.presence-controls,.copy-line { display:flex; align-items:center; gap:.6rem; font: .94rem/1.45 Arial,sans-serif }
+.reach summary { list-style:none; justify-content:center; gap:.45rem; padding:0 .95rem; height:42px; border-radius:2rem; box-sizing:border-box; font-weight:500 }
+.reach summary::-webkit-details-marker { display:none }
+.reach summary:hover,.reach details[open] summary,#site-menu summary { background:#f3f4f2 }
+#site-menu summary { width:42px; padding:0 }
+#site-menu summary:hover,#site-menu[open] summary { background:#e4e7e3 }
+#share-link,.flyout button,.join-link { color:white; background:#171a18; border:0; border-radius:2rem; font-weight:500 }
+#share-link:hover,#sharing[open] #share-link,.flyout button:hover,.join-link:hover { background:#28553f; text-decoration:none }
+.join-link { padding:.8rem 1.25rem }
+.flyout { white-space:normal; position:absolute; z-index:6; top:calc(100% - .4rem); right:0; background:white; border:1px solid #dedfdd; padding:1.1rem; width:min(20rem,100%); box-sizing:border-box; border-radius:1rem; box-shadow:0 10px 38px #1727191c; max-height:70vh; overflow:auto }
+.flyout p { margin:.65rem 0 }
+.flyout strong { font-size:1.04rem }
+.flyout a { text-decoration:underline }
+.flyout button { font:inherit; padding:.6rem 1rem; white-space:nowrap }
+.copy-line { justify-content:space-between; padding:.4rem .4rem .4rem 1rem; border:1px solid #ddd; border-radius:2rem; margin-bottom:1rem }
+#native-share { width:100%; margin-bottom:1rem }
+#site-menu nav { display:block; padding:.5rem; width:min(15rem,100%) }
+#site-menu a { display:block; padding:.65rem .9rem; border-radius:.65rem; text-decoration:none }
+#site-menu a:hover,#site-menu a[aria-current] { background:#f1f4f1 }
+.small-nav { display:none }
+@media(min-width:850px){ .audience-body { right:7rem } #sharing .flyout { right:3rem } }
+@media(max-width:849px){
+ header > nav { display:none }
+ .small-nav { display:block; border-bottom:1px solid #ddd }
+}
+@media(max-width:540px){
+ header { gap:.25rem; padding:.8rem 0 }
+ .reach { font-size:.85rem; gap:.25rem }
+ .reach summary { height:40px; padding:0 .55rem; gap:.3rem }
+ #share-link,#site-menu summary { width:40px; padding:0 }
+ #share-link span { display:none }
+ .flyout { top:calc(100% - .25rem) }
+}
+@media(max-width:370px){
+ header .brand { font-size:1.18rem; gap:.25rem }
+ .brand img { width:26px }
+ .reach summary { padding:0 .25rem }
+ .reach { font-size:.8rem }
+}
+@media(max-width:400px){
+ .large-online .online-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+}
+
+.reach details { padding-bottom:.7rem; margin-bottom:-.7rem }
+#native-share:not([hidden]) { display:block }
+#sharing .flyout > a { display:block; text-align:center; font-size:.88rem }
+@media(max-width:350px){ .online-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } }

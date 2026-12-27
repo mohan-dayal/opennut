@@ -66,16 +66,25 @@ ${preview?'<meta name="robots" content="noindex,nofollow">':''}
 ${preview?'<aside><strong>OpenNut staging</strong> · Review only. Submissions and visit recording are disabled.</aside>':''}
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
-<nav aria-label="Main">${['pilot','volunteer','uae','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
-${audience()}</header>
+<nav aria-label="Main">${['pilot','dashboard','data'].map(k => link(k,key)).join(' ')}</nav>
+<div class="reach">
+${audience()}
+<details id="site-menu">
+<summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary>
+<nav class="flyout" aria-label="Explore OpenNut">
+<div class="small-nav">${['pilot','dashboard','data'].map(k => link(k,key)).join(' ')}</div>
+${['volunteer','roles','uae','industries','expenses','investors'].map(k => link(k,key)).join(' ')}
+<a href="${repo}">GitHub</a>
+</nav></details>
+</div></header>
 <main>
-${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{benchmarks}}',()=>readFileSync('pages/benchmarks.html','utf8')).replace('{{join}}',()=>join).replace('Join the community →',practice?'Try the community demo →':'Join the community →')}</main>
+${(preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body).replace('{{benchmarks}}',()=>readFileSync('pages/benchmarks.html','utf8')).replace('{{join}}',()=>join).replace('Join the community',practice?'Try the community demo':'Join the community')}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
 <nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
-<p hidden id="choice"><span id="consent-info">Share online status, visits, views, visible time and selected clicks? Time is also saved in this tab. For presence alone, choose “Show me online”.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
+<p hidden id="choice"><span id="consent-info">Share online status, visits, views, visible time and selected clicks? Time is also saved in this tab. For presence alone, open the online count and choose “Show me online”.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
 </footer>
 </body>
 </html>

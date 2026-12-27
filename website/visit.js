@@ -176,9 +176,8 @@ if (panel) {
       const period=document.querySelector('#period')
       if(period&&Number.isSafeInteger(data.week))period.textContent=data.week+' visits since Monday · '+data.month+' this month (UTC)'+(data.partialPeriods?' · Preview, archive gaps possible':'')
       document.querySelector('#localtime').textContent='Updated '+new Date(data.asOf).toLocaleString(undefined,{timeZoneName:'short'})+' · Your local time'
+      panel.classList.toggle('large-online',data.activeTabs>=100)
       panel.dataset.online='true'
-      const share=document.querySelector('#share-link')
-      share.textContent=data.activeTabs?'Share ↗':'Invite a friend ↗'
       if(live)live.hidden=false
       if(status)status.textContent='Updated '+stamp+' UTC · Refreshes every 5 seconds'
     }catch{invalidate()}finally{busy=false}
@@ -187,12 +186,32 @@ if (panel) {
   update()
   setInterval(update,5000)
   document.addEventListener('visibilitychange',update)
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.open=false})
-  document.addEventListener('click',e=>{if(!panel.contains(e.target))panel.open=false})
+  const menus=[...document.querySelectorAll('.reach details')]
+  const closeOthers=except=>{for(const menu of menus)if(menu!==except)menu.open=false}
+  for(const menu of menus){
+    menu.addEventListener('toggle',()=>{if(menu.open)closeOthers(menu)})
+    menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false})
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return
+    const opened=menus.find(menu=>menu.open)
+    if(opened){opened.open=false;opened.querySelector('summary').focus()}
+  })
+  document.addEventListener('click',event=>{
+    closeOthers(event.target.closest('.reach details'))
+    if(event.target.closest('.flyout a'))closeOthers()
+  })
   if(window.matchMedia('(hover:hover)').matches){
-    let expanded=false
-    panel.addEventListener('mouseenter',()=>{if(!panel.open){expanded=true;panel.open=true}})
-    panel.addEventListener('mouseleave',()=>{if(expanded)panel.open=false;expanded=false})
+    let hovering=false,delay
+    panel.addEventListener('mouseenter',()=>{
+      if(!menus.some(m=>m.open))delay=setTimeout(()=>{hovering=true;panel.open=true},180)
+    })
+    panel.querySelector('summary').addEventListener('click',event=>{
+      clearTimeout(delay)
+      if(hovering&&panel.open)event.preventDefault()
+      hovering=false
+    })
+    panel.addEventListener('mouseleave',()=>{clearTimeout(delay);if(hovering&&!panel.contains(document.activeElement))panel.open=false;hovering=false})
   }
 }
 const film=document.querySelector('[data-film]')
@@ -210,12 +229,24 @@ if(position){
   const role=new URLSearchParams(location.search).get('role')
   if([...position.options].some(o=>o.value===role))position.value=role
 }
-const copy=document.querySelector('#copy')
-if(copy&&navigator.clipboard){
-  copy.hidden=false
-  copy.onclick=async()=>{
-    try{await navigator.clipboard.writeText('https://opennut.org/#shared');copy.textContent='Copied';reportAction('Copy project link')}
-    catch{copy.textContent='Copy the link above'}
+const shareUrl='https://opennut.org/#shared'
+for(const id of ['#copy','#quick-copy']){
+  const copy=document.querySelector(id)
+  if(copy&&navigator.clipboard){
+    copy.hidden=false
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(shareUrl);copy.textContent='Copied';reportAction('Copy project link')}
+      catch{copy.textContent='Copy manually'}
+      setTimeout(()=>{copy.textContent='Copy link'},2500)
+    }
+  }
+}
+const nativeShare=document.querySelector('#native-share')
+if(nativeShare&&navigator.share){
+  nativeShare.hidden=false
+  nativeShare.onclick=async()=>{
+    try{await navigator.share({title:'OpenNut',url:shareUrl})}
+    catch(e){if(e.name!=='AbortError')nativeShare.textContent='Use the link above'}
   }
 }
 if(invite)for(const a of document.querySelectorAll('a[href="/share/"]'))a.hash='join-'+invite

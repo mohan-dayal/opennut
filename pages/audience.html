@@ -1,8 +1,10 @@
-<div class="reach">
+
 <details id="audience">
-<summary><span class="signal"></span> <span data-count="activeTabs">—</span> online</summary>
-<div class="audience-body">
-<strong>Activity on OpenNut</strong>
+<summary><span class="signal"></span> <span data-count="activeTabs">—</span><span class="online-label">online</span></summary>
+<div class="audience-body flyout">
+<strong>Live activity</strong>
+<p class="presence-controls"><button id="presence" aria-describedby="presence-note" hidden>Show me online</button>
+<span id="presence-note" role="status"></span></p>
 <p>Estimated visible tabs sharing presence in the last 15–30 seconds. One person can open several tabs. “Show me online” shares a signal only, without a page or visitor ID.</p>
 <p><span data-count="today.visits">—</span> visits today · <span data-count="totals.views">—</span> page views since counting began</p>
 <p id="period"></p><p id="localtime"></p><p id="timer" hidden></p>
@@ -12,8 +14,15 @@
 <a href="/dashboard/#reach">Dashboard</a> · <a href="/dashboard/#spread">Growth</a> · <a href="/share/">Join</a>
 </div>
 </details>
-<button id="presence" aria-describedby="presence-note" hidden>Show me online</button>
-<span id="presence-note" role="status"></span>
-<span><span data-count="today.views">—</span> views today</span>
-<a href="/share/" id="share-link">Share ↗</a>
+<details id="sharing">
+<summary id="share-link" aria-label="Share OpenNut">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Share</span>
+</summary>
+<div class="flyout">
+<strong>Share OpenNut</strong>
+<p>Invite someone to explore the farm trial.</p>
+<div class="copy-line"><a href="https://opennut.org/#shared">opennut.org</a><button type="button" id="quick-copy" hidden>Copy link</button></div>
+<button type="button" id="native-share" hidden>Share with an app</button>
+<a href="/share/">Community and invitations</a>
 </div>
+</details>
