@@ -1,0 +1,26 @@
+body { margin: auto; padding: 0 5%; max-width: 1120px; color: #111; background: white; font: 1.17rem/1.55 Georgia, serif }
+header, nav, footer, .brand { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem }
+header, footer { justify-content: space-between; padding: 1.4rem 0; border-bottom: 1px solid }
+nav, footer, figcaption, small { font: .94rem/1.5 Arial, sans-serif }
+a { color: inherit; text-underline-offset: .22em }
+header a { text-decoration: none }
+a:hover, [aria-current] { text-decoration: underline }
+.brand { font: bold 1.8rem Arial, sans-serif; letter-spacing: -.055em; gap: .5rem }
+main { margin: 4rem 0; max-width: 68ch }
+main:has(.intro) { max-width: none }
+h1, h2 { font-weight: normal; line-height: 1.06; letter-spacing: -.04em; margin: .35em 0 }
+h1 { font-size: clamp(2.6rem,5vw,4.35rem) }
+h2 { font-size: 2rem }
+section, footer { border-top: 1px solid; margin-top: 2.6rem; padding-top: 1.5rem }
+footer { border-bottom: none }
+small { text-transform: uppercase; letter-spacing: .11em; font-size: .78rem }
+figure { margin: 0 }
+figure img { display: block; width: 100%; height: auto }
+figcaption { font-size: .83rem; text-align: center; color: #555 }
+dt { font-weight: bold }
+dd { margin: 0 0 1rem }
+@media (min-width: 850px) {
+  .intro, .study { display: grid; grid-template-columns: 44% 53%; gap: 3%; align-items: center }
+  .study { grid-template-columns: 29% 68%; align-items: baseline }
+}
+section > img { width: 100%; height: auto }

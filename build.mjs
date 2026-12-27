@@ -1,0 +1,54 @@
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+const repo = 'https://github.com/opennut-ai/opennut'
+const origin = process.env.SITE_URL || 'https://opennut.org'
+const pages = {
+  '': ['Research', 'Open-source nutrition data for the universe'],
+  industries: ['Applications', 'Four possible uses for open farm records'],
+  team: ['Team', 'OpenNut founders, advisors and proposed governance'],
+  volunteer: ['Volunteer', 'Volunteer with the Chiang Mai research project'],
+  investors: ['Funding', 'Funding commitments and proposals for OpenNut'],
+  coin: ['Coin proposal', 'Status of the proposed OpenNut coin'],
+  privacy: ['Privacy', 'Privacy and participation in OpenNut research']
+}
+const paths = Object.keys(pages)
+const path = key => key ? '/' + key + '/' : '/'
+const link = (key, active) => '<a href="' + path(key) + '"' +
+  (key === active ? ' aria-current="page"' : '') + '>' + pages[key][0] + '</a>'
+
+cpSync('website', 'dist', { recursive: true })
+for (const key of paths) {
+  const body = readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{repo}}', repo)
+  const directory = 'dist' + path(key)
+  mkdirSync(directory, {recursive: true})
+  writeFileSync(directory + 'index.html', `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${pages[key][1]} | OpenNut</title>
+<meta name="description" content="${pages[key][1]}. ${body.match(/<p>(.*?)<\/p>/s)[1].replace(/<[^>]+>/g, '')}">
+<link rel="canonical" href="${origin + path(key)}">
+<link rel="icon" href="/assets/nut.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
+<nav aria-label="Main">${paths.slice(0,5).map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
+</header>
+<main>
+${body}</main>
+<footer>
+<span>OpenNut · Inception stage</span>
+<nav aria-label="More">${link('coin',key)} ${link('privacy',key)}
+<a href="${repo}/blob/main/LICENSE">MIT license</a>
+<a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
+</footer>
+</body>
+</html>
+`)
+}
+writeFileSync('dist/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  paths.map(k => '<url><loc>' + origin + path(k) + '</loc></url>').join('\n') + '\n</urlset>\n')
+writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
