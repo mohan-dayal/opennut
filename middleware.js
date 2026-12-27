@@ -4,7 +4,7 @@ const opening = Date.parse('2027-01-01T00:00:00+04:00')
 const privateHeaders = {
   'Cache-Control':'private, no-store',
   'X-Robots-Tag':'noindex, nofollow, noarchive',
-  'Referrer-Policy':'no-referrer'
+  'Referrer-Policy':'same-origin'
 }
 function page(content, status=200) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
