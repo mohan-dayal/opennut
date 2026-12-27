@@ -1,3 +1,4 @@
+import {audience,film} from './analytics/launch.mjs'
 import {roles,options} from './interest/roles.mjs'
 import { costing } from './analytics/budget.mjs'
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -14,6 +15,8 @@ const ideas = proposals(repo)
 const origin = process.env.SITE_URL || 'https://opennut.org'
 const pages = {
   '': ['Research', 'An ark for farming knowledge'],
+  uae: ['UAE setup','UAE setup partners for OpenNut'],
+  share: ['Share','Share OpenNut'],
   roles: ['Open roles', 'Open volunteer and partner roles'],
   pilot: ['Pilot 01', 'Baby bok choy pilot in Chiang Mai'],
   industries: ['Applications', 'Four possible uses for open farm records'],
@@ -32,7 +35,7 @@ const link = (key, active) => '<a href="' + path(key) + '"' +
 
 cpSync('website', 'dist', { recursive: true })
 for (const key of paths) {
-  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
+  const body = key === 'dashboard' ? dashboard() : readFileSync('pages/' + (key || 'index') + '.html', 'utf8').replaceAll('{{film}}',film).replaceAll('{{filmCaption}}',process.env.LAUNCH_VIDEO_ID?'Amal Jose Alex · Sharjah, UAE · <a href="#message">Read the message</a>':'A possible research plot · Concept illustration').replaceAll('{{roles}}',roles).replaceAll('{{options}}',options).replaceAll('{{nutrition}}',nutrition).replaceAll('{{costing}}',costing).replaceAll('{{repo}}', repo).replaceAll('{{funding}}',()=>funding(2)).replaceAll('{{expenses}}',expenseChart).replaceAll('{{proposals}}',()=>proposalList(ideas)).replaceAll('{{count}}',String(JSON.parse(readFileSync('website/data/observations.json')).length))
   const directory = 'dist' + path(key)
   mkdirSync(directory, {recursive: true})
   writeFileSync(directory + 'index.html', `<!doctype html>
@@ -46,22 +49,24 @@ for (const key of paths) {
 <link rel="describedby" type="application/json" href="/data/catalog.json">
 <link rel="icon" href="/assets/nut.svg">
 <link rel="stylesheet" href="/style.css">
-${preview?'<meta name="robots" content="noindex,nofollow">':'<script defer src="/visit.js"></script>'}
+<meta name="referrer" content="strict-origin-when-cross-origin">
+${preview?'<meta name="robots" content="noindex,nofollow">':''}
+<script defer src="/visit.js"></script>
 </head>
-<body>
-${preview?'<aside><strong>OpenNut staging</strong> · Review only. Forms and live measurement are disabled.</aside>':''}
+<body${preview?' data-preview="true"':''}>
+${preview?'<aside><strong>OpenNut staging</strong> · Review only. Forms and visit recording are disabled.</aside>':''}
 <header>
 <a class="brand" href="/"><img src="/assets/nut.svg" width="44" height="42" alt="">OpenNut</a>
-<nav aria-label="Main">${['','industries','volunteer','investors','expenses','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
-</header>
+<nav aria-label="Main">${['pilot','volunteer','uae','dashboard','data'].map(k => link(k,key)).join(' ')} <a href="${repo}">GitHub ↗</a></nav>
+${audience()}</header>
 <main>
 ${preview?body.replaceAll(/<form [^>]+>/g,'<fieldset disabled>').replaceAll('</form>','</fieldset>'):body}</main>
 <footer>
 <span>OpenNut · Inception stage</span>
-<nav aria-label="More">${link('coin',key)} ${link('privacy',key)}
+<nav aria-label="More">${link('industries',key)} ${link('investors',key)} ${link('expenses',key)} ${link('privacy',key)}
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute ↗</a></nav>
-<p hidden>Share live counts of visits, visible tabs and page views, plus daily country, device, browser and referral summaries in the <a href="/dashboard/">public dashboard</a>? <a href="/privacy/">Details</a> <button type="button" id="consent">Allow aggregate counts</button></p>
+<p hidden id="choice"><span id="consent-info">Share aggregate counts for this tab? We publish live visits, views and active tab totals. Country, device, browser, system and source groups need five daily observations.</span> <a href="/privacy/">Privacy</a> <button type="button" id="consent">Allow counts</button> <button type="button" id="decline">Decline</button></p>
 </footer>
 </body>
 </html>

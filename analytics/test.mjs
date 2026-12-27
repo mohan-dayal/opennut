@@ -61,7 +61,7 @@ handlers.pulse()
 assert.equal(events.length,1)
 assert.equal(events[0][1].body,'["/data/","GitHub",true,true]')
 handlers.click()
-assert.equal(store.size,0)
+assert.deepEqual([...store.values()],['no'])
 handlers.pulse()
 assert.equal(events.length,1)
 const fundingPage=readFileSync('dist/investors/index.html','utf8')
@@ -155,3 +155,34 @@ assert.equal(records.size,0)
 assert.equal((await register({...form,consent:'yes-365'},yearlyStore))[0],201)
 assert(classify('/roles/','Internal',headers))
 assert(!JSON.stringify(archive).includes('test@example.org'))
+
+const {network}=await import('../interest/network.mjs')
+const contacts=new Map()
+const mock={
+  list:async()=>({blobs:[...contacts.keys()].map(pathname=>({pathname}))}),
+  put:async(path,data,opts)=>{
+    assert.equal(opts.access,'private')
+    assert.equal(opts.ttlDays,365)
+    assert(!path.includes('@'))
+    contacts.set(path,data)
+  },
+  del:async path=>contacts.delete(path)
+}
+const signup=async (name,parent='',tree='yes')=>{
+  const [status,html]=await network({action:'join',email:name+'@example.org',tree,parent,updates:'yes'},mock,'test-only')
+  assert.equal(status,201)
+  assert(!html.includes('@example.org'))
+  return {receipt:html.match(/[a-f0-9]{48}/)[0],invite:html.match(/#join-([a-f0-9]{32})/)?.[1]}
+}
+const parent=await signup('first')
+const child=await signup('second',parent.invite)
+await signup('third',child.invite)
+await signup('no-tree',parent.invite,'')
+const manage=(action,code)=>network({action,code},mock,'test-only')
+const tree=(await manage('view',parent.receipt))[1]
+assert(tree.includes('signups · 2')&&!tree.includes(child.invite)&&!tree.includes('@example.org'))
+assert.equal((await manage('delete',child.receipt))[0],200)
+assert((await manage('view',parent.receipt))[1].includes('signups · 0'))
+assert.equal((await manage('view',child.receipt))[0],404)
+assert.equal((await network({action:'join',email:'test@example.org'},mock,'test-only'))[0],400)
+assert.equal((await network({action:'join',email:'first@example.org',updates:'yes'},mock,'test-only'))[0],409)

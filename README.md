@@ -4,7 +4,7 @@
 
 Inspired by Noah’s Ark, we want to preserve the knowledge communities would need to grow food again after a disaster. Our aim is to leave a record that people can copy, adapt and keep even if OpenNut disappears.
 
-Can a regenerative farm on barren land in Chiang Mai meet the basic nutritional needs of a family of three? OpenNut proposes documenting the work through first-person video, audio and geospatial observations.
+Can a regenerative partner farm in Chiang Mai meet the basic nutritional needs of a family of three? OpenNut proposes documenting the work through first-person video, audio and geospatial observations.
 
 This is an inception-stage research project. No field observations have been released. Project metrics, financial records and the proposed study format are public. The illustrations are AI-generated concepts.
 

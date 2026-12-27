@@ -6,6 +6,7 @@ export const positions=[
   ['uae-farm','UAE','Farm partner','Identify a candidate trial environment and the local measurements needed to evaluate transfer from Chiang Mai. Share no site coordinates here.'],
   ['uae-license','UAE','Licensing adviser','Map the permissions and regulators relevant to the proposed research and future operations. Supply primary sources and flag unresolved questions.'],
   ['uae-entity','UAE','Incorporation adviser','Compare legal structures for open research, governance, paid field services and funding. Identify setup and renewal costs.'],
+  ['uae-grant','UAE','Grant adviser','Identify relevant grant programs, eligibility requirements or fee waivers.'],
   ['uae-zone','UAE','Free-zone adviser','Compare eligible activities, location restrictions, annual costs and limits of candidate free zones. Disclose referral interests.'],
   ['robotics','UAE or remote','Robotics partner','Review a task before filming. Specify viewpoints, calibration, tolerances, missing signals and an offline test.'],
   ['review','Remote','Data or nutrition reviewer','Check data completeness, units, privacy or the assumptions behind the nutrient estimates.']

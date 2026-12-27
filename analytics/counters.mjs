@@ -1,5 +1,5 @@
-const sources = ['Internal','Direct or unknown','GitHub','Search','Social','Other website']
-const pages = ['/', '/pilot/', '/roles/', '/industries/', '/volunteer/', '/investors/', '/expenses/', '/coin/', '/privacy/', '/dashboard/', '/data/']
+const sources = ['Shared link','Internal','Direct or unknown','GitHub','Search','Social','Other website']
+const pages = ['/', '/uae/', '/share/', '/pilot/', '/roles/', '/industries/', '/volunteer/', '/investors/', '/expenses/', '/coin/', '/privacy/', '/dashboard/', '/data/']
 export function classify(path, source, headers) {
   const ua = headers['user-agent'] || ''
   if (!pages.includes(path) || !sources.includes(source) || !ua || /bot|spider|crawler|headless|preview|lighthouse|curl|wget/i.test(ua)) return

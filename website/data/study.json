@@ -2,7 +2,7 @@
   "id": "chiang-mai-01",
   "name": "Chiang Mai family farm study",
   "status": "proposal",
-  "question": "Can a family of three meet its basic nutritional needs by turning barren land into a regenerative farm?",
+  "question": "Can a family of three meet its basic nutritional needs through regenerative agriculture with a partner farm?",
   "location": {"region": "Chiang Mai", "country": "TH"},
   "household_size": 3,
   "planned_sources": ["first-person video", "first-person audio", "geospatial observations", "harvest records"],
